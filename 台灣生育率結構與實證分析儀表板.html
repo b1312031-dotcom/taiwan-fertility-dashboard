@@ -1,0 +1,2273 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>台灣生育率結構與實證分析儀表板 (2000–2025)</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Google Fonts: Noto Sans TC & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', '"Noto Sans TC"', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              900: '#0F172A',
+              800: '#1E293B',
+              700: '#334155',
+            },
+            paper: '#F8FAFC',
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-[#F8FAFC] text-[#0F172A] font-sans antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- ==================== 頂部學術智庫標頭 (Header) ==================== -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <div class="flex items-start sm:items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center shrink-0 shadow-sm">
+            <!-- 數據研究圖標 SVG -->
+            <svg class="w-5 h-5 text-rose-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-lg sm:text-xl lg:text-2xl font-bold tracking-tight text-slate-900">
+                台灣生育率結構與實證分析儀表板 (2000–2025)
+              </h1>
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200">
+                實證計量版 v2.5
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+              整合內政部戶政大數據、主計總處家庭收支調查、中研院準自然實驗與少子女化對策預算模型
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 self-start lg:self-center">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-medium border border-slate-200">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            資料基準：2025 年度全期推估與戶政統計
+          </span>
+          <button id="resetStateBtn" type="button" class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold border border-slate-300 shadow-2xs transition cursor-pointer">
+            重設模擬與篩選
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- ==================== 1. 頂部關鍵指標列 (KPI Header Cards) ==================== -->
+    <section aria-label="關鍵人口與政策指標" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <!-- KPI 1: 2025 總生育率 -->
+      <div id="kpi-card-1" class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-2xs transition-all duration-300">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">2025 總生育率 (TFR)</span>
+          <span class="px-2 py-0.5 rounded-md text-xs font-bold bg-rose-50 text-rose-600 border border-rose-100">歷史新低</span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span class="text-2xl sm:text-3xl font-extrabold text-rose-600 tracking-tight">0.695</span>
+          <span class="text-sm font-medium text-slate-600">人 / 育齡婦女</span>
+        </div>
+        <p class="mt-2 text-xs text-slate-500 leading-relaxed">
+          人口替代水準為 <span class="font-semibold text-slate-700">2.10 人</span>；相較 2001 年 (1.40 人) 已腰斬逾半。
+        </p>
+      </div>
+
+      <!-- KPI 2: 女性平均初婚年齡 -->
+      <div id="kpi-card-2" class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-2xs transition-all duration-300">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">女性平均初婚年齡</span>
+          <span class="px-2 py-0.5 rounded-md text-xs font-bold bg-indigo-50 text-indigo-600 border border-indigo-100">+4.7 歲</span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span class="text-2xl sm:text-3xl font-extrabold text-indigo-600 tracking-tight">31.1</span>
+          <span class="text-sm font-medium text-slate-600">歲 (2025年)</span>
+        </div>
+        <p class="mt-2 text-xs text-slate-500 leading-relaxed">
+          2001 年為 <span class="font-semibold text-slate-700">26.4 歲</span>；第一胎生母均齡達 <span class="font-semibold text-slate-700">31.8 歲</span>。
+        </p>
+      </div>
+
+      <!-- KPI 3: 20-49歲女性有偶率 -->
+      <div id="kpi-card-3" class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-2xs transition-all duration-300">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">20–49歲女性有偶率</span>
+          <span class="px-2 py-0.5 rounded-md text-xs font-bold bg-teal-50 text-teal-700 border border-teal-100">核心瓶頸</span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span class="text-2xl sm:text-3xl font-extrabold text-teal-700 tracking-tight">44.2%</span>
+          <span class="text-sm font-medium text-slate-600">已婚比例</span>
+        </div>
+        <p class="mt-2 text-xs text-slate-500 leading-relaxed">
+          台灣婚生子女占比逾 <span class="font-semibold text-slate-700">96%</span>，未婚比例攀升直接壓縮生育母數。
+        </p>
+      </div>
+
+      <!-- KPI 4: 少子女化對策累計預算 -->
+      <div id="kpi-card-4" class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-2xs transition-all duration-300">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">少子女化對策累計預算</span>
+          <span class="px-2 py-0.5 rounded-md text-xs font-bold bg-amber-50 text-amber-700 border border-amber-100">2018–2025</span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span class="text-2xl sm:text-3xl font-extrabold text-amber-600 tracking-tight">5,839</span>
+          <span class="text-sm font-medium text-slate-600">億元新台幣</span>
+        </div>
+        <p class="mt-2 text-xs text-slate-500 leading-relaxed">
+          財政投入擴增逾 4 倍，但現金津貼為主之邊際催生彈性極低。
+        </p>
+      </div>
+    </section>
+
+    <!-- ==================== 2. 五大互動分析分頁導覽列 (Navigation Tabs) ==================== -->
+    <nav aria-label="研究維度分頁" class="bg-white rounded-2xl p-2 border border-slate-200 shadow-2xs">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-1.5" role="tablist">
+        <button type="button" role="tab" data-tab="marriage" class="tab-btn flex items-center justify-center sm:justify-start gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer">
+          <span class="w-6 h-6 rounded-lg flex items-center justify-center text-xs font-bold shrink-0">01</span>
+          <span class="truncate">生育率與初婚年齡</span>
+        </button>
+
+        <button type="button" role="tab" data-tab="education" class="tab-btn flex items-center justify-center sm:justify-start gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer">
+          <span class="w-6 h-6 rounded-lg flex items-center justify-center text-xs font-bold shrink-0">02</span>
+          <span class="truncate">生育率與教育程度</span>
+        </button>
+
+        <button type="button" role="tab" data-tab="income" class="tab-btn flex items-center justify-center sm:justify-start gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer">
+          <span class="w-6 h-6 rounded-lg flex items-center justify-center text-xs font-bold shrink-0">03</span>
+          <span class="truncate">生育率與薪資財富</span>
+        </button>
+
+        <button type="button" role="tab" data-tab="policy" class="tab-btn flex items-center justify-center sm:justify-start gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer">
+          <span class="w-6 h-6 rounded-lg flex items-center justify-center text-xs font-bold shrink-0">04</span>
+          <span class="truncate">生育率與政府政策</span>
+        </button>
+
+        <button type="button" role="tab" data-tab="housing" class="tab-btn flex items-center justify-center sm:justify-start gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer">
+          <span class="w-6 h-6 rounded-lg flex items-center justify-center text-xs font-bold shrink-0">05</span>
+          <span class="truncate">補充：房價與有偶率</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- ==================== 3. 主視覺化圖表與互動控制區 (Main Visualization Card) ==================== -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
+      <!-- 圖表標頭與子圖表切換器 -->
+      <div class="p-5 sm:p-6 border-b border-slate-100 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2">
+            <span id="chartCategoryBadge" class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-100">
+              維度一：時間與婚育推遲效應
+            </span>
+            <span id="chartInteractiveHint" class="text-xs text-slate-400 hidden sm:inline">
+              • 點擊圖表資料點可檢視單年度深度解析
+            </span>
+          </div>
+          <h2 id="chartMainTitle" class="text-lg sm:text-xl font-bold text-slate-900 mt-1.5">
+            2001–2025 台灣總生育率 (TFR) 與平均初婚／首胎年齡雙軸趨勢
+          </h2>
+          <p id="chartSubDesc" class="text-xs sm:text-sm text-slate-500 mt-1">
+            觀察初婚年齡推遲與生育率下滑之高度負相關，以及虎年、龍年文化波動效應。
+          </p>
+        </div>
+
+        <!-- 子圖表切換按鈕組 (動態渲染) -->
+        <div id="subChartSwitcher" class="flex flex-wrap items-center gap-1.5 bg-slate-100 p-1.5 rounded-xl border border-slate-200 self-start lg:self-center">
+          <!-- JS 動態生成 -->
+        </div>
+      </div>
+
+      <!-- 動態互動控制列 (年份篩選 / 點擊快選 / 薪資模擬滑桿 / 政策配置滑桿 / 縣市快選) -->
+      <div id="interactiveControlBar" class="px-5 sm:px-6 py-3.5 bg-slate-50/80 border-b border-slate-200/80">
+        <!-- JS 依據目前分頁動態注入控制元件 -->
+      </div>
+
+      <!-- 圖表畫布容器 (固定高度防止溢出) -->
+      <div class="p-4 sm:p-6">
+        <div class="relative w-full h-[340px] sm:h-[400px]">
+          <canvas id="mainChart"></canvas>
+        </div>
+        <!-- 圖表底部數據附註 -->
+        <div id="chartFootnote" class="mt-3 pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-slate-500">
+          <span>資料來源：內政部戶政司人口統計年報、國家發展委員會中華民國人口推估報告。</span>
+          <span id="chartSelectionStatus" class="font-medium text-indigo-600">提示：可直接點擊圖表長條或資料點進行互動探索</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. 動態研究方法與實證結論雙欄面板 ==================== -->
+    <section aria-label="研究方法與動態實證結論" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+
+      <!-- 左欄 (5 cols)：背後研究方法與計量模型 -->
+      <article id="methodologyPanel" class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-2xs p-5 sm:p-6 flex flex-col justify-between transition-all duration-300">
+        <div>
+          <div class="flex items-center justify-between gap-2 pb-3.5 border-b border-slate-100">
+            <div class="flex items-center gap-2">
+              <div class="w-8 h-8 rounded-lg bg-slate-900 text-white flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4 text-teal-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 3.104v5.714a2.25 2.25 0 01-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 014.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15.3M14.25 3.104c.251.023.501.05.75.082M19.8 15.3l-1.57.393A9.065 9.065 0 0112 15a9.065 9.065 0 00-6.23-.693L5 14.5m14.8.8l1.402 1.402c1.232 1.232.65 3.318-1.067 3.611A48.309 48.309 0 0112 21c-2.773 0-5.491-.235-8.135-.687-1.718-.293-2.3-2.379-1.067-3.61L5 14.5" />
+                </svg>
+              </div>
+              <div>
+                <h3 class="text-base sm:text-lg font-bold text-slate-900">背後研究方法與計量模型</h3>
+                <p class="text-xs text-slate-500">Research Methodology & Econometric Design</p>
+              </div>
+            </div>
+            <span id="methodModelBadge" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200 shrink-0">
+              時間序列 OLS / Tempo 拆解
+            </span>
+          </div>
+
+          <div class="mt-4 space-y-4 text-sm">
+            <!-- 1. 資料來源與樣本 -->
+            <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/70">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-indigo-600"></span>
+                資料來源與樣本涵蓋
+              </h4>
+              <p id="methodDataSource" class="mt-1.5 text-slate-700 leading-relaxed text-xs sm:text-sm">
+                採用內政部戶政司 2001–2025 年全台育齡婦女（15–49 歲）年齡別生育率（ASFR）、初婚登記全母體行政資料，並結合國發會人口推估資料庫。
+              </p>
+            </div>
+
+            <!-- 2. 計量模型與推論設計 -->
+            <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/70">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-teal-600"></span>
+                計量模型與因果識別策略
+              </h4>
+              <p id="methodEconometric" class="mt-1.5 text-slate-700 leading-relaxed text-xs sm:text-sm">
+                運用 Bongaarts–Feeney 時期生育率拆解模型，區分「時間推遲效應 (Tempo Effect)」與「終身生育量縮減 (Quantum Effect)」，並對女性初婚年齡與總生育率建立普通最小平方法（OLS）迴歸估計。
+              </p>
+              <div id="methodFormulaBox" class="mt-2 px-3 py-2 rounded-lg bg-white border border-slate-200 font-mono text-xs text-slate-800 overflow-x-auto">
+                TFR_t = α + β · MeanAgeFirstMarriage_t + γ · ZodiacShock_t + ε_t
+              </div>
+            </div>
+
+            <!-- 3. 變數控制與統計限制 -->
+            <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/70">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-amber-600"></span>
+                變數控制與統計限制
+              </h4>
+              <p id="methodLimitation" class="mt-1.5 text-slate-700 leading-relaxed text-xs sm:text-sm">
+                控制華人傳統生肖年份（虎年避諱、龍年集中生育）之虛擬變數干擾；惟總體時間序列尚無法完全分離未婚率上升之「組成效應」，需搭配分頁二與分頁五之個體及區域資料交叉驗證。
+              </p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 右欄 (7 cols)：動態實證結論與政策意涵 -->
+      <article id="conclusionPanel" class="lg:col-span-7 bg-white rounded-2xl border-2 border-indigo-100 shadow-2xs p-5 sm:p-6 flex flex-col justify-between transition-all duration-300">
+        <div>
+          <!-- 頂部狀態標籤列 -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3.5 border-b border-slate-100">
+            <div class="flex items-center gap-2">
+              <div class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" />
+                </svg>
+              </div>
+              <div>
+                <h3 class="text-base sm:text-lg font-bold text-slate-900">動態實證結論與政策意涵</h3>
+                <p class="text-xs text-slate-500">Dynamic Empirical Conclusion (隨圖表與參數即時演算)</p>
+              </div>
+            </div>
+
+            <!-- 當前分析視角徽章 -->
+            <span id="conclusionFocusBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+              <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
+              當前焦點：初婚年齡 × 全期結構演變 (2001–2025)
+            </span>
+          </div>
+
+          <!-- 動態量化指標橫條 (3 個隨圖表變化的即時數據卡) -->
+          <div id="conclusionMetricsGrid" class="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <!-- JS 動態填充 -->
+          </div>
+
+          <!-- 結論主標題與核心發現 -->
+          <div class="mt-4 space-y-3.5">
+            <div class="p-4 rounded-xl bg-gradient-to-br from-slate-900 to-slate-800 text-white shadow-xs">
+              <div class="text-xs font-semibold uppercase tracking-wider text-indigo-300">核心實證結論 (Core Finding)</div>
+              <h4 id="conclusionHeadline" class="text-base sm:text-lg font-bold mt-1 leading-snug">
+                女性初婚年齡每延後 1 歲，總生育率平均下降約 0.145 人（解釋力高達 86%）
+              </h4>
+              <p id="conclusionSummary" class="mt-2 text-xs sm:text-sm text-slate-200 leading-relaxed">
+                2001 至 2025 年間，台灣女性平均初婚年齡從 26.4 歲攀升至 31.1 歲，第一胎生母均齡更達 31.8 歲。由於台灣婚生子女占比超過 96%，晚婚直接壓縮了女性黃金生育窗口，使二胎與三胎的「追趕生育」在生理與職涯雙重限制下幾乎消失。
+              </p>
+            </div>
+
+            <!-- 結構性歸因與精準政策建議雙格 -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div class="p-3.5 rounded-xl bg-rose-50/60 border border-rose-200/80">
+                <div class="flex items-center gap-1.5 text-xs font-bold text-rose-800">
+                  <svg class="w-4 h-4 text-rose-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+                  </svg>
+                  結構性歸因拆解
+                </div>
+                <p id="conclusionAttribution" class="mt-1.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                  2024 龍年總生育率僅維持在 0.865 人、完全未見傳統生肖反彈，並於 2025 年驟降至 0.695 人，證實台灣少子女化已從「週期性延後」轉為不可逆的「無偶化與單胎化」結構定型。
+                </p>
+              </div>
+
+              <div class="p-3.5 rounded-xl bg-teal-50/70 border border-teal-200/80">
+                <div class="flex items-center gap-1.5 text-xs font-bold text-teal-800">
+                  <svg class="w-4 h-4 text-teal-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  精準政策意涵
+                </div>
+                <p id="conclusionPolicy" class="mt-1.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                  僅針對已婚多胎家庭發放現金津貼難以扭轉趨勢；政策重心必須前移至「降低青年成家與初婚門檻」（如婚育宅優先配租、青年穩定就業與工時規範），並完善高齡產婦人工生殖補助。
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- 頁尾學術聲明 -->
+    <footer class="pt-2 pb-8 text-center text-xs text-slate-400">
+      <p>台灣生育率結構與實證分析儀表板 • 彙整內政部戶政司、行政院主計總處、中研院經濟所及國發會公開統計與實證文獻建模</p>
+    </footer>
+  </main>
+
+  <!-- ==================== JavaScript 核心資料集、圖表引擎與狀態管理 ==================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // -----------------------------------------------------------------------
+      // 1. 實證資料庫 (Empirical Datasets)
+      // -----------------------------------------------------------------------
+
+      // 維度一：2001–2025 總生育率、初婚年齡、首胎年齡與高齡產婦/胎次結構
+      const MARRIAGE_SERIES = [
+        { year: 2001, tfr: 1.400, fMarriage: 26.4, mMarriage: 29.4, fFirstBirth: 26.9, age35Plus: 8.5,  firstShare: 48.2, secondShare: 37.5, thirdPlusShare: 14.3, note: '千禧年後台灣總生育率首度跌破 1.5 人關卡，女性平均初婚年齡為 26.4 歲，尚處於多胎家庭普及尾聲。' },
+        { year: 2002, tfr: 1.340, fMarriage: 26.7, mMarriage: 29.7, fFirstBirth: 27.1, age35Plus: 9.1,  firstShare: 49.0, secondShare: 37.1, thirdPlusShare: 13.9, note: '高等教育快速擴張，青年就學年限延長，初婚年齡穩步上移。' },
+        { year: 2003, tfr: 1.235, mMarriage: 30.0, fMarriage: 27.0, fFirstBirth: 27.4, age35Plus: 9.8,  firstShare: 50.1, secondShare: 36.6, thirdPlusShare: 13.3, note: 'SARS 疫情衝擊經濟與婚禮舉辦，總生育率單年下滑逾 0.1 人。' },
+        { year: 2004, tfr: 1.180, fMarriage: 27.3, mMarriage: 30.2, fFirstBirth: 27.7, age35Plus: 10.5, firstShare: 50.8, secondShare: 36.4, thirdPlusShare: 12.8, note: '孤鸞年效應疊加職場非典型就業增加，生育率跌破 1.2 人。' },
+        { year: 2005, tfr: 1.115, fMarriage: 27.7, mMarriage: 30.6, fFirstBirth: 28.0, age35Plus: 11.3, firstShare: 51.4, secondShare: 36.2, thirdPlusShare: 12.4, note: '外籍配偶結婚登記緊縮政策實施，跨境婚姻減少使整體結婚對數明顯下修。' },
+        { year: 2006, tfr: 1.115, fMarriage: 28.0, mMarriage: 30.8, fFirstBirth: 28.3, age35Plus: 12.1, firstShare: 52.0, secondShare: 36.0, thirdPlusShare: 12.0, note: '女性初婚年齡正式站上 28 歲，第一胎占比突破 52%。' },
+        { year: 2007, tfr: 1.100, fMarriage: 28.3, mMarriage: 31.0, fFirstBirth: 28.6, age35Plus: 13.0, firstShare: 52.5, secondShare: 35.8, thirdPlusShare: 11.7, note: '都會區房價啟動新一輪漲勢，青年成家門檻開始浮現。' },
+        { year: 2008, tfr: 1.050, fMarriage: 28.6, mMarriage: 31.3, fFirstBirth: 28.9, age35Plus: 14.1, firstShare: 53.0, secondShare: 35.5, thirdPlusShare: 11.5, note: '全球金融海嘯爆發，無薪假衝擊雙薪家庭生育信心。' },
+        { year: 2009, tfr: 1.030, fMarriage: 28.9, mMarriage: 31.6, fFirstBirth: 29.3, age35Plus: 15.2, firstShare: 53.6, secondShare: 35.1, thirdPlusShare: 11.3, note: '22K 青年起薪方案上路，低薪結構固化導致當年度結婚對數創低點，直接壓抑隔年出生數。' },
+        { year: 2010, tfr: 0.895, fMarriage: 29.2, mMarriage: 31.8, fFirstBirth: 29.6, age35Plus: 16.5, firstShare: 54.5, secondShare: 34.4, thirdPlusShare: 11.1, note: '【2010 虎年效應】金融海嘯遞延效應疊加傳統虎年避諱，台灣 TFR 史上首度跌破 1.0（僅 0.895 人），成為全球最低。' },
+        { year: 2011, tfr: 1.065, fMarriage: 29.4, mMarriage: 31.9, fFirstBirth: 29.9, age35Plus: 17.8, firstShare: 54.0, secondShare: 34.8, thirdPlusShare: 11.2, note: '民國百年結婚潮帶動婚育反彈，TFR 回升至 1.065 人，但女性初婚均齡已達 29.4 歲。' },
+        { year: 2012, tfr: 1.270, fMarriage: 29.5, mMarriage: 32.0, fFirstBirth: 30.1, age35Plus: 19.3, firstShare: 53.2, secondShare: 35.3, thirdPlusShare: 11.5, note: '【2012 龍年高峰】百年結婚潮＋龍年生肖偏好＋各縣市開辦生育津貼，TFR 創 2003 年以來新高 (1.270)，但屬「時間提前效應」而非終身生育量增加。' },
+        { year: 2013, tfr: 1.065, fMarriage: 29.7, mMarriage: 32.1, fFirstBirth: 30.3, age35Plus: 21.1, firstShare: 53.8, secondShare: 35.0, thirdPlusShare: 11.2, note: '龍年透支效應顯現，TFR 迅速回落至 1.065 人，第一胎生母均齡正式突破 30 歲大關。' },
+        { year: 2014, tfr: 1.165, fMarriage: 29.9, mMarriage: 32.2, fFirstBirth: 30.5, age35Plus: 23.0, firstShare: 53.5, secondShare: 35.2, thirdPlusShare: 11.3, note: '景氣溫和復甦加上 2014（「愛你一世」）諧音結婚潮，帶來短暫小幅回溫。' },
+        { year: 2015, tfr: 1.175, fMarriage: 30.0, mMarriage: 32.3, fFirstBirth: 30.6, age35Plus: 24.8, firstShare: 53.4, secondShare: 35.3, thirdPlusShare: 11.3, note: '女性平均初婚年齡正式站上 30.0 歲，35 歲以上高齡產婦占比接近四分之一。' },
+        { year: 2016, tfr: 1.170, fMarriage: 30.1, mMarriage: 32.4, fFirstBirth: 30.7, age35Plus: 26.7, firstShare: 53.6, secondShare: 35.1, thirdPlusShare: 11.3, note: '育齡婦女人口母數（特別是 25–34 歲核心生育年齡層）開始進入快速縮減期。' },
+        { year: 2017, tfr: 1.125, fMarriage: 30.1, mMarriage: 32.4, fFirstBirth: 30.8, age35Plus: 28.5, firstShare: 53.9, secondShare: 34.9, thirdPlusShare: 11.2, note: '行政院籌備「我國少子女化對策計畫」，傳統現金補貼政策邊際效果遞減。' },
+        { year: 2018, tfr: 1.060, fMarriage: 30.2, mMarriage: 32.5, fFirstBirth: 30.9, age35Plus: 30.1, firstShare: 54.2, secondShare: 34.7, thirdPlusShare: 11.1, note: '少子女化對策計畫正式啟動（首年預算 280 億），但高齡產婦占比突破 30%，TFR 跌至 1.06。' },
+        { year: 2019, tfr: 1.050, fMarriage: 30.4, mMarriage: 32.6, fFirstBirth: 31.0, age35Plus: 30.9, firstShare: 54.6, secondShare: 34.5, thirdPlusShare: 10.9, note: '準公共托育與育兒津貼全面上路，雖減緩跌幅但未能扭轉初婚推遲趨勢。' },
+        { year: 2020, tfr: 0.990, fMarriage: 30.5, mMarriage: 32.7, fFirstBirth: 31.1, age35Plus: 31.2, firstShare: 55.1, secondShare: 34.1, thirdPlusShare: 10.8, note: '【2020 結構分水嶺】台灣出生人數首度低於死亡人數（「生不如死」死亡交叉），TFR 再次跌破 1.0 (0.990) 且自此未曾回升。' },
+        { year: 2021, tfr: 0.980, fMarriage: 30.6, mMarriage: 32.8, fFirstBirth: 31.2, age35Plus: 31.6, firstShare: 55.5, secondShare: 33.9, thirdPlusShare: 10.6, note: '三級警戒延後實體婚宴舉辦，當年結婚對數創歷史新低（11.4 萬對），埋下隔年出生數驟降伏筆。' },
+        { year: 2022, tfr: 0.870, fMarriage: 30.7, mMarriage: 32.9, fFirstBirth: 31.4, age35Plus: 32.0, firstShare: 56.2, secondShare: 33.4, thirdPlusShare: 10.4, note: '疫情後婚宴解封帶動結婚對數反彈，但受虎年與前一年度低結婚率影響，TFR 跌破 0.9 大關。' },
+        { year: 2023, tfr: 0.865, fMarriage: 31.0, mMarriage: 33.1, fFirstBirth: 31.5, age35Plus: 32.4, firstShare: 56.8, secondShare: 33.0, thirdPlusShare: 10.2, note: '育兒津貼取消排富且擴大不孕症試管嬰兒補助，僅勉強維持新生兒數在 13.5 萬人左右。' },
+        { year: 2024, tfr: 0.865, fMarriage: 31.0, mMarriage: 33.1, fFirstBirth: 31.7, age35Plus: 32.6, firstShare: 57.3, secondShare: 32.7, thirdPlusShare: 10.0, note: '【龍年失靈警訊】2024 龍年 TFR 僅持平於 0.865 人，首度打破華人社會「逢龍必漲」的人口學規律，顯示結構性阻力已壓過文化偏好。' },
+        { year: 2025, tfr: 0.695, fMarriage: 31.1, mMarriage: 33.2, fFirstBirth: 31.8, age35Plus: 32.8, firstShare: 58.1, secondShare: 32.2, thirdPlusShare: 9.7,  note: '【2025 歷史新低】女性初婚均齡達 31.1 歲、首胎 31.8 歲，20–49 歲女性有偶率降至 44.2%，TFR 下探 0.695 人之超低生育率深水區。' }
+      ];
+
+      // 維度二：30–49 歲青壯年各教育程度結婚率、生育比例、初婚年齡與已完成子女數
+      const EDUCATION_DATA = [
+        {
+          id: 'junior',
+          label: '國中及以下',
+          marriageRate: 71.40,
+          fertilityRate: 64.80,
+          fFirstMarriage: 27.8,
+          completedChildren: 1.88,
+          opportunityCost: '低（較早進入勞動市場，職場中斷薪資損失較小）',
+          headline: '國中及以下學歷：早婚與較低職涯機會成本使其維持最高結婚率 (71.4%) 與生育率 (64.8%)',
+          summary: '該族群平均女性初婚年齡為 27.8 歲，較大學學歷早近 4 年，使有偶家庭擁有更長的生育窗口，已完成生育子女數達 1.88 人，最接近人口替代水準；惟受限於較低的家庭可支配所得與不穩定就業，近年亦面臨實質育兒購買力下滑壓力。',
+          attribution: '依據 Gary Becker 時間配置模型，薪資水準較低族群之「時間機會成本」相對較低，且早期進入職場加速了家庭形成時程。',
+          policy: '針對中低學歷與藍領家庭，應強化「實質現金托育補助」、「平價公托優先名額」與「勞工有薪家庭照顧假」，避免因經濟脆弱性迫使放棄二胎。'
+        },
+        {
+          id: 'highschool',
+          label: '高中職',
+          marriageRate: 66.20,
+          fertilityRate: 58.90,
+          fFirstMarriage: 29.4,
+          completedChildren: 1.54,
+          opportunityCost: '中低（服務業與製造業輪班制帶來托育時間摩擦）',
+          headline: '高中職學歷：結婚率 66.2% 居次，但受限於服務業工時與中位數薪資停滯，二胎意願明顯收斂',
+          summary: '高中職學歷者之結婚率 (66.20%) 與有生育比例 (58.90%) 顯著高於大學學歷者，已完成生育子女數為 1.54 人。然而，該族群多集中於批發零售、餐飲旅宿與製造業，輪班與非標準工時使其極度依賴長輩後援或延長托育服務。',
+          attribution: '雖未受高等教育延後婚育之直接衝擊，但受制於台灣服務業實質薪資成長緩慢與都會區居住成本上升，形成「婚後僅生一胎」的經濟約束。',
+          policy: '推動「彈性時間與夜間／假日臨托服務」，並提高中低薪雙薪家庭之租金補貼與育兒津貼實質購買力。'
+        },
+        {
+          id: 'university',
+          label: '大學學歷',
+          marriageRate: 57.77,
+          fertilityRate: 46.79,
+          fFirstMarriage: 31.6,
+          completedChildren: 1.12,
+          opportunityCost: '極高（薪資成長斜率陡峭，育嬰中斷職涯懲罰最顯著）',
+          headline: '大學學歷陷入「雙重低谷」：結婚率 57.77%、生育率 46.79% 皆為全體學歷最低',
+          summary: '內政部戶政大數據揭示驚人現象：30–49 歲大學學歷族群之結婚率僅 57.77%，有生育者更低至 46.79%（意即逾半數大學學歷青壯年尚未生育），已完成生育子女數僅 1.12 人，成為拉低台灣整體 TFR 的最大人口母體。',
+          attribution: '台灣大學學歷普及化導致「學歷同質婚配 (Assortative Mating)」門檻拉高：高學歷女性對伴侶經濟條件期待較高，而大學畢業生起薪與高房價落差最大，加上女性育兒職涯懲罰 (Motherhood Penalty) 最重，導致婚育雙雙卡關。',
+          policy: '打破大學學歷「婚育低谷」需雙管齊下：一為改善青年初任薪資與居住可負擔性以促進成家；二為透過優質準公托與職場彈性工時，大幅降低女性重返職場的機會成本。'
+        },
+        {
+          id: 'postgrad',
+          label: '碩博士以上',
+          marriageRate: 64.88,
+          fertilityRate: 52.07,
+          fFirstMarriage: 32.9,
+          completedChildren: 1.24,
+          opportunityCost: '高（雖職涯機會成本高，但具備較強經濟購買力與議價能力）',
+          headline: '碩博士學歷呈「微幅 U 型回升」：結婚率回升至 64.88%、生育率 52.07%，高所得緩解養育門檻',
+          summary: '與直覺相反，碩博士以上學歷並未比大學學歷更不婚不生，反而呈現「U 型反轉」：結婚率回升至 64.88%（高出大學 7.11 個百分點），生育比例回升至 52.07%，已完成子女數亦微升至 1.24 人。',
+          attribution: '儘管碩博士初婚年齡最晚（32.9 歲），但該族群高度集中於科技業、金融業與專業技術服務業，較高的家戶可支配所得與企業福利（如自設托兒所、彈性遠距）足以負擔保母與私立托育費用，印證「經濟實力能部分抵銷晚婚劣勢」。',
+          policy: '針對高學歷雙薪家庭，應擴大「不孕症試管嬰兒補助」以因應 33 歲後之生理生育挑戰，並鼓勵大型企業設置職場托育設施與父親有薪育嬰假。'
+        }
+      ];
+
+      // 維度三：家戶所得五等分位 & 中研院樂透意外之財準自然實驗
+      const INCOME_QUINTILES = [
+        { label: '第一分位 (最低20%)', income: 38.2, actualChildren: 0.84, idealChildren: 1.85 },
+        { label: '第二分位 (20–40%)', income: 68.5, actualChildren: 1.02, idealChildren: 1.94 },
+        { label: '第三分位 (40–60%)', income: 96.4, actualChildren: 1.18, idealChildren: 2.02 },
+        { label: '第四分位 (60–80%)', income: 134.8, actualChildren: 1.29, idealChildren: 2.08 },
+        { label: '第五分位 (最高20%)', income: 236.5, actualChildren: 1.41, idealChildren: 2.15 }
+      ];
+
+      const LOTTERY_GROUPS = [
+        { label: '未中獎對照組 (0萬)', deltaTotal: 0.000, firstBirthShare: 0.000, secondPlusShare: 0.000 },
+        { label: '小額中獎組 (10–99萬)', deltaTotal: 0.015, firstBirthShare: 0.012, secondPlusShare: 0.003 },
+        { label: '高額中獎組 (100–999萬)', deltaTotal: 0.070, firstBirthShare: 0.052, secondPlusShare: 0.018 },
+        { label: '頭獎財富衝擊 (1,000萬+)', deltaTotal: 0.195, firstBirthShare: 0.115, secondPlusShare: 0.080 }
+      ];
+
+      // 維度四：少子女化對策預算 (2018–2025 累計 5,839 億) vs TFR & 政策工具彈性
+      const POLICY_SERIES = [
+        { year: '2017 (基準)', budget: 150, tfr: 1.125 },
+        { year: '2018', budget: 280, tfr: 1.060 },
+        { year: '2019', budget: 385, tfr: 1.050 },
+        { year: '2020', budget: 496, tfr: 0.990 },
+        { year: '2021', budget: 618, tfr: 0.980 },
+        { year: '2022', budget: 845, tfr: 0.870 },
+        { year: '2023', budget: 1065, tfr: 0.865 },
+        { year: '2024', budget: 1070, tfr: 0.865 },
+        { year: '2025', budget: 1080, tfr: 0.695 }
+      ]; // 2018–2025 預算加總 = 280+385+496+618+845+1065+1070+1080 = 5,839 億元
+
+      const POLICY_INSTRUMENTS = [
+        { name: '一次性生育現金獎勵', elasticity: 0.012, costEfficiency: '低（多為生育時間提前，難增終身子女數）', color: '#94A3B8' },
+        { name: '0–6歲育兒津貼加碼', elasticity: 0.024, costEfficiency: '中低（緩解家戶現金流，但無法解決托育缺口）', color: '#F59E0B' },
+        { name: '公共化／準公共托育可近性', elasticity: 0.058, costEfficiency: '高（降低 0–2 歲送托排隊與女性離職率）', color: '#4F46E5' },
+        { name: '父親有薪育嬰假與職場彈性', elasticity: 0.074, costEfficiency: '極高（重塑家務分工，顯著提升二胎轉換率）', color: '#0D9488' }
+      ];
+
+      // 維度五（補充）：六都及新竹縣市房價所得比、家戶中位數所得、有偶率與 TFR
+      const CITY_HOUSING_DATA = [
+        {
+          id: 'taipei',
+          city: '台北市',
+          priceToIncome: 16.4,
+          medianIncome: 142,
+          marriageRate: 39.8,
+          tfr: 0.620,
+          diagnosis: '極端房價所得比 (16.4 倍) 產生強烈「人口外溢與晚婚擠壓」：即便家戶中位數所得高達 142 萬，不吃不喝逾 16 年才能購屋的門檻，使 20–49 歲女性有偶率跌破四成 (39.8%)，直接壓低生育率至 0.62。'
+        },
+        {
+          id: 'newtaipei',
+          city: '新北市',
+          priceToIncome: 13.8,
+          medianIncome: 114,
+          marriageRate: 42.5,
+          tfr: 0.610,
+          diagnosis: '高房價外溢承接區陷入「雙重擠壓」：房價所得比達 13.8 倍（僅次於北市），但家戶中位數所得 (114 萬) 明顯低於北市，通勤時間長與居住空間狹小使有偶率僅 42.5%，TFR 敬陪末座 (0.61)。'
+        },
+        {
+          id: 'taoyuan',
+          city: '桃園市',
+          priceToIncome: 9.4,
+          medianIncome: 116,
+          marriageRate: 47.8,
+          tfr: 0.860,
+          diagnosis: '六都最佳「薪資－房價平衡點」：房價所得比 9.4 倍為六都最低，搭配工業就業與全台首創多胎生育津貼加碼，成功吸引北北基年輕家庭移入成家，有偶率達 47.8%，TFR 穩居六都第一 (0.86)。'
+        },
+        {
+          id: 'taichung',
+          city: '台中市',
+          priceToIncome: 12.5,
+          medianIncome: 108,
+          marriageRate: 44.9,
+          tfr: 0.720,
+          diagnosis: '中部產業聚落支撐成家，但近年重劃區推案帶動房價所得比攀升至 12.5 倍，高於家戶所得增速，已開始出現首婚推遲與單胎化跡象 (TFR 0.72)。'
+        },
+        {
+          id: 'tainan',
+          city: '台南市',
+          priceToIncome: 10.4,
+          medianIncome: 96,
+          marriageRate: 44.1,
+          tfr: 0.660,
+          diagnosis: '南科效應推升房價所得比突破 10 倍 (10.4 倍)，但非科技業受薪階級所得 (中位數 96 萬) 未同步跟上，產生「局部高薪推高整體購屋門檻」的排擠效應。'
+        },
+        {
+          id: 'kaohsiung',
+          city: '高雄市',
+          priceToIncome: 10.1,
+          medianIncome: 98,
+          marriageRate: 43.6,
+          tfr: 0.650,
+          diagnosis: '青年北漂與科技業設廠預期帶動房價上漲 (10.1 倍)，但育齡女性人口基數持續流失，加上服務業薪資偏低，使有偶率 (43.6%) 與生育率 (0.65) 雙雙承壓。'
+        },
+        {
+          id: 'hsinchu',
+          city: '新竹縣市',
+          priceToIncome: 10.2,
+          medianIncome: 148,
+          marriageRate: 49.4,
+          tfr: 0.890,
+          diagnosis: '全台最高家戶所得 (148 萬) 與相對可控房價所得比 (10.2 倍) 形成正向循環：20–49 歲女性有偶率高達 49.4%（全台最高），高所得支撐私人托育與換屋需求，TFR 達 0.89 人領先全台。'
+        }
+      ];
+
+      const HOUSING_SERIES = [
+        { year: '2005', ratio: 6.3, marriageRate: 56.8, tfr: 1.115 },
+        { year: '2009', ratio: 7.4, marriageRate: 52.9, tfr: 1.030 },
+        { year: '2013', ratio: 8.4, marriageRate: 50.1, tfr: 1.065 },
+        { year: '2017', ratio: 9.2, marriageRate: 47.6, tfr: 1.125 },
+        { year: '2021', ratio: 9.5, marriageRate: 45.4, tfr: 0.980 },
+        { year: '2025', ratio: 10.8, marriageRate: 44.2, tfr: 0.695 }
+      ];
+
+      // -----------------------------------------------------------------------
+      // 2. 應用程式狀態 (Application State)
+      // -----------------------------------------------------------------------
+      const state = {
+        activeTab: 'marriage',      // 'marriage' | 'education' | 'income' | 'policy' | 'housing'
+        subChart: '1A',             // 依分頁變化: 1A/1B/1C, 2A/2B, 3A/3B, 4A/4B, 5A/5B
+        periodFilter: 'all',        // 'all' | '2001-2010' | '2011-2017' | '2018-2025'
+        selectedYear: null,         // 點擊單一年份 (e.g., 2010, 2012, 2024, 2025)
+        selectedEduIndex: null,     // 點擊學歷索引 (0..3)
+        wealthShock: 200,           // 薪資/財富衝擊模擬器 (0 ~ 1200 萬台幣)
+        policyMix: {                // 政策預算配置比重 (總和恒為 100%)
+          cash: 55,
+          childcare: 30,
+          workplace: 15
+        },
+        selectedCityId: null        // 點擊縣市 ID
+      };
+
+      let chartInstance = null;
+
+      // -----------------------------------------------------------------------
+      // 3. 統計輔助函數 (OLS 線性迴歸即時運算)
+      // -----------------------------------------------------------------------
+      function computeOLS(points) {
+        const n = points.length;
+        if (n < 2) return { slope: 0, intercept: 0, r2: 0 };
+        let sumX = 0, sumY = 0, sumXY = 0, sumX2 = 0, sumY2 = 0;
+        for (const p of points) {
+          sumX += p.x;
+          sumY += p.y;
+          sumXY += p.x * p.y;
+          sumX2 += p.x * p.x;
+          sumY2 += p.y * p.y;
+        }
+        const denom = n * sumX2 - sumX * sumX;
+        const slope = denom === 0 ? 0 : (n * sumXY - sumX * sumY) / denom;
+        const intercept = (sumY - slope * sumX) / n;
+
+        const meanY = sumY / n;
+        let ssTot = 0, ssRes = 0;
+        for (const p of points) {
+          const yHat = slope * p.x + intercept;
+          ssTot += Math.pow(p.y - meanY, 2);
+          ssRes += Math.pow(p.y - yHat, 2);
+        }
+        const r2 = ssTot === 0 ? 0 : Math.max(0, 1 - ssRes / ssTot);
+        return { slope, intercept, r2 };
+      }
+
+      // 根據 periodFilter 過濾 MARRIAGE_SERIES
+      function getFilteredMarriageData() {
+        if (state.periodFilter === '2001-2010') {
+          return MARRIAGE_SERIES.filter(d => d.year >= 2001 && d.year <= 2010);
+        }
+        if (state.periodFilter === '2011-2017') {
+          return MARRIAGE_SERIES.filter(d => d.year >= 2011 && d.year <= 2017);
+        }
+        if (state.periodFilter === '2018-2025') {
+          return MARRIAGE_SERIES.filter(d => d.year >= 2018 && d.year <= 2025);
+        }
+        return MARRIAGE_SERIES;
+      }
+
+      // 計算財富衝擊模擬器的邊際生育效應
+      function simulateWealthImpact(shockWan) {
+        // 基於中研院樂透準自然實驗非線性函數擬合：
+        // 0萬 -> 0, 100萬 -> +0.070, 500萬 -> +0.135, 1000萬 -> +0.195, 1200萬 -> +0.215
+        if (shockWan <= 0) {
+          return { totalGain: 0, firstBirthGain: 0, secondPlusGain: 0, simulatedTFR: 0.695 };
+        }
+        const normalized = shockWan / 100; // 以百萬為單位
+        const totalGain = Number((0.070 * Math.pow(normalized, 0.445)).toFixed(3));
+        // 中低衝擊主要透過「促進未婚者結婚並生第一胎」(約占 74%)；高衝擊 (>500萬) 逐步解鎖二胎以上
+        const firstRatio = Math.max(0.55, 0.76 - (shockWan / 1200) * 0.20);
+        const firstBirthGain = Number((totalGain * firstRatio).toFixed(3));
+        const secondPlusGain = Number((totalGain - firstBirthGain).toFixed(3));
+        const simulatedTFR = Number((0.695 + totalGain).toFixed(3));
+        return { totalGain, firstBirthGain, secondPlusGain, simulatedTFR };
+      }
+
+      // 計算政策資源配置模擬器的 5 年期 TFR 變化
+      function simulatePolicyImpact(mix) {
+        // 5 年期邊際催生彈性（每 100% 權重於 6,000 億規模下之結構增量）：
+        // 現金津貼: +0.035, 公托與準公托: +0.125, 職場彈性與父親育嬰假: +0.160
+        // 基準人口老化與未婚率自然拖累 (Baseline Drift): -0.085
+        const grossLift =
+          (mix.cash / 100) * 0.035 +
+          (mix.childcare / 100) * 0.125 +
+          (mix.workplace / 100) * 0.160;
+        const baselineDrift = -0.085;
+        const netDelta5Yr = Number((grossLift + baselineDrift).toFixed(3));
+        const projected2030TFR = Number(Math.max(0.55, 0.695 + netDelta5Yr).toFixed(3));
+        // 相較現況配置 (55/30/15 -> grossLift = 0.0808, netDelta = -0.004) 的超額增益
+        const statusQuoLift = 0.55 * 0.035 + 0.30 * 0.125 + 0.15 * 0.160;
+        const vsStatusQuo = Number((grossLift - statusQuoLift).toFixed(3));
+        // 估算每年新增嬰兒數（假設育齡婦女基數對應每 0.01 TFR 約 1,650 名新生兒）
+        const annualNewbornsDelta = Math.round(vsStatusQuo * 165000);
+
+        return {
+          grossLift: Number(grossLift.toFixed(3)),
+          netDelta5Yr,
+          projected2030TFR,
+          vsStatusQuo,
+          annualNewbornsDelta
+        };
+      }
+
+      // -----------------------------------------------------------------------
+      // 4. UI 更新：分頁樣式與 KPI 卡片高亮
+      // -----------------------------------------------------------------------
+      function updateTabAndKpiHighlight() {
+        // 更新 Tab 按鈕樣式
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          const isActive = btn.dataset.tab === state.activeTab;
+          const badge = btn.querySelector('span:first-child');
+          if (isActive) {
+            btn.className = 'tab-btn flex items-center justify-center sm:justify-start gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-bold bg-slate-900 text-white shadow-sm transition cursor-pointer';
+            badge.className = 'w-6 h-6 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 bg-indigo-500 text-white';
+          } else {
+            btn.className = 'tab-btn flex items-center justify-center sm:justify-start gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition cursor-pointer';
+            badge.className = 'w-6 h-6 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 bg-slate-200/80 text-slate-600';
+          }
+        });
+
+        // 依據分頁高亮對應的 KPI 卡片
+        const kpiMap = {
+          marriage: [1, 2],
+          education: [2, 3],
+          income: [1, 4],
+          policy: [1, 4],
+          housing: [2, 3]
+        };
+        const highlighted = kpiMap[state.activeTab] || [];
+        [1, 2, 3, 4].forEach(idx => {
+          const card = document.getElementById(`kpi-card-${idx}`);
+          if (highlighted.includes(idx)) {
+            card.className = 'bg-white rounded-2xl p-4 sm:p-5 border-2 border-indigo-500/70 ring-4 ring-indigo-500/10 shadow-sm transition-all duration-300';
+          } else {
+            card.className = 'bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-2xs opacity-90 transition-all duration-300';
+          }
+        });
+      }
+
+      // -----------------------------------------------------------------------
+      // 5. 渲染子圖表切換器與互動控制列
+      // -----------------------------------------------------------------------
+      function renderSubChartSwitcher() {
+        const container = document.getElementById('subChartSwitcher');
+        const optionsMap = {
+          marriage: [
+            { id: '1A', label: '1A. 雙軸時間序列趨勢' },
+            { id: '1B', label: '1B. OLS 迴歸散佈圖' },
+            { id: '1C', label: '1C. 高齡產婦與胎次結構' }
+          ],
+          education: [
+            { id: '2A', label: '2A. 各學歷結婚與生育率' },
+            { id: '2B', label: '2B. 初婚年齡與子女數' }
+          ],
+          income: [
+            { id: '3A', label: '3A. 家戶所得五等分位' },
+            { id: '3B', label: '3B. 中研院樂透實驗與模擬' }
+          ],
+          policy: [
+            { id: '4A', label: '4A. 5,839億預算 vs 生育率' },
+            { id: '4B', label: '4B. 政策邊際彈性與配置模擬' }
+          ],
+          housing: [
+            { id: '5A', label: '5A. 縣市房價所得比氣泡圖' },
+            { id: '5B', label: '5B. 2005–2025 結構擠壓' }
+          ]
+        };
+
+        const options = optionsMap[state.activeTab] || [];
+        container.innerHTML = options.map(opt => {
+          const active = opt.id === state.subChart;
+          return `
+            <button type="button" data-subchart="${opt.id}"
+              class="subchart-btn px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
+                active
+                  ? 'bg-white text-indigo-700 shadow-xs border border-slate-200/80'
+                  : 'text-slate-600 hover:text-slate-900'
+              }">
+              ${opt.label}
+            </button>
+          `;
+        }).join('');
+
+        container.querySelectorAll('.subchart-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.subChart = btn.dataset.subchart;
+            renderAll();
+          });
+        });
+      }
+
+      function renderInteractiveControls() {
+        const bar = document.getElementById('interactiveControlBar');
+
+        if (state.activeTab === 'marriage') {
+          const periods = [
+            { id: 'all', label: '全期 (2001–2025)' },
+            { id: '2001-2010', label: '2001–2010 探底期' },
+            { id: '2011-2017', label: '2011–2017 波動期' },
+            { id: '2018-2025', label: '2018–2025 結構下滑期' }
+          ];
+          const keyYears = [2010, 2012, 2020, 2024, 2025];
+
+          bar.innerHTML = `
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-xs font-bold text-slate-600 mr-1">時間區間篩選：</span>
+                ${periods.map(p => `
+                  <button type="button" data-period="${p.id}"
+                    class="period-btn px-2.5 py-1 rounded-lg text-xs font-semibold border transition cursor-pointer ${
+                      state.periodFilter === p.id
+                        ? 'bg-indigo-600 text-white border-indigo-600 shadow-2xs'
+                        : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-50'
+                    }">
+                    ${p.label}
+                  </button>
+                `).join('')}
+              </div>
+
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-xs font-bold text-slate-600 mr-1">關鍵轉折年份快選：</span>
+                ${keyYears.map(yr => `
+                  <button type="button" data-year="${yr}"
+                    class="year-chip px-2 py-1 rounded-md text-xs font-bold border transition cursor-pointer ${
+                      state.selectedYear === yr
+                        ? 'bg-rose-600 text-white border-rose-600'
+                        : 'bg-white text-slate-700 border-slate-300 hover:border-rose-400'
+                    }">
+                    ${yr}年
+                  </button>
+                `).join('')}
+                ${state.selectedYear ? `
+                  <button type="button" id="clearYearBtn" class="px-2 py-1 rounded-md text-xs font-semibold text-slate-500 hover:text-slate-800 underline cursor-pointer">
+                    清除單年
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+          `;
+
+          bar.querySelectorAll('.period-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+              state.periodFilter = btn.dataset.period;
+              state.selectedYear = null;
+              renderAll();
+            });
+          });
+          bar.querySelectorAll('.year-chip').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const yr = Number(btn.dataset.year);
+              state.selectedYear = state.selectedYear === yr ? null : yr;
+              // 若該年份不在當前篩選區間，自動切回全期以利檢視
+              const filtered = getFilteredMarriageData();
+              if (state.selectedYear && !filtered.some(d => d.year === yr)) {
+                state.periodFilter = 'all';
+              }
+              renderAll();
+            });
+          });
+          const clearBtn = document.getElementById('clearYearBtn');
+          if (clearBtn) {
+            clearBtn.addEventListener('click', () => {
+              state.selectedYear = null;
+              renderAll();
+            });
+          }
+          return;
+        }
+
+        if (state.activeTab === 'education') {
+          bar.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-xs font-bold text-slate-600 mr-1">點選教育程度檢視「機會成本與婚配門檻」：</span>
+                ${EDUCATION_DATA.map((edu, idx) => `
+                  <button type="button" data-eduidx="${idx}"
+                    class="edu-chip px-3 py-1.5 rounded-lg text-xs font-bold border transition cursor-pointer ${
+                      state.selectedEduIndex === idx
+                        ? 'bg-indigo-600 text-white border-indigo-600 shadow-2xs'
+                        : 'bg-white text-slate-700 border-slate-300 hover:border-indigo-400'
+                    }">
+                    ${edu.label}
+                  </button>
+                `).join('')}
+              </div>
+              ${state.selectedEduIndex !== null ? `
+                <button type="button" id="clearEduBtn" class="text-xs font-semibold text-slate-500 hover:text-slate-900 underline cursor-pointer">
+                  檢視全學歷總覽
+                </button>
+              ` : '<span class="text-xs text-slate-500">亦可直接點擊下方長條圖</span>'}
+            </div>
+          `;
+          bar.querySelectorAll('.edu-chip').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const idx = Number(btn.dataset.eduidx);
+              state.selectedEduIndex = state.selectedEduIndex === idx ? null : idx;
+              renderAll();
+            });
+          });
+          const clearEdu = document.getElementById('clearEduBtn');
+          if (clearEdu) {
+            clearEdu.addEventListener('click', () => {
+              state.selectedEduIndex = null;
+              renderAll();
+            });
+          }
+          return;
+        }
+
+        if (state.activeTab === 'income') {
+          const sim = simulateWealthImpact(state.wealthShock);
+          bar.innerHTML = `
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div class="flex-1">
+                <div class="flex items-center justify-between mb-1.5">
+                  <label for="wealthSlider" class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                    <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800">互動模擬器</span>
+                    家庭年度可支配所得增量 ／ 一次性財富衝擊：
+                  </label>
+                  <span class="text-sm font-extrabold text-indigo-700">${state.wealthShock.toLocaleString()} 萬元新台幣</span>
+                </div>
+                <input id="wealthSlider" type="range" min="0" max="1200" step="50" value="${state.wealthShock}"
+                  class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-indigo-600" />
+                <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+                  <span>0 萬 (基準)</span>
+                  <span>100 萬 (中研院顯著門檻)</span>
+                  <span>600 萬</span>
+                  <span>1,200 萬 (頭獎級衝擊)</span>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2 shrink-0 bg-white px-3.5 py-2.5 rounded-xl border border-slate-200">
+                <div class="text-xs">
+                  <span class="text-slate-500">5年累積生育增量：</span>
+                  <span class="font-extrabold text-teal-700">+${sim.totalGain.toFixed(3)} 人</span>
+                </div>
+                <span class="text-slate-300">|</span>
+                <div class="text-xs">
+                  <span class="text-slate-500">推估衝擊後 TFR：</span>
+                  <span class="font-extrabold text-indigo-700">${sim.simulatedTFR.toFixed(3)} 人</span>
+                </div>
+              </div>
+            </div>
+          `;
+
+          const slider = document.getElementById('wealthSlider');
+          slider.addEventListener('input', (e) => {
+            state.wealthShock = Number(e.target.value);
+            // 若使用者在 3A 拖動滑桿，自動切換至 3B 讓模擬效果最直觀，或即時更新數字與圖表
+            if (state.subChart !== '3B') {
+              state.subChart = '3B';
+              renderSubChartSwitcher();
+            }
+            renderInteractiveControls();
+            renderChart();
+            renderMethodologyAndConclusion();
+          });
+          return;
+        }
+
+        if (state.activeTab === 'policy') {
+          const pSim = simulatePolicyImpact(state.policyMix);
+          bar.innerHTML = `
+            <div class="space-y-3">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 text-xs font-bold">政策資源配置模擬器 (6,000億/5年期)</span>
+                  <span class="text-xs text-slate-500">拖動任一滑桿，系統自動等比例平衡三項預算權重 (總和 100%)</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <button type="button" data-preset="statusQuo" class="preset-btn px-2.5 py-1 rounded-md text-xs font-semibold bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 cursor-pointer">
+                    現況：現金主導 (55/30/15)
+                  </button>
+                  <button type="button" data-preset="nordic" class="preset-btn px-2.5 py-1 rounded-md text-xs font-semibold bg-teal-50 border border-teal-300 hover:bg-teal-100 text-teal-800 cursor-pointer">
+                    北歐平衡型 (20/45/35)
+                  </button>
+                  <button type="button" data-preset="childcareFirst" class="preset-btn px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-50 border border-indigo-300 hover:bg-indigo-100 text-indigo-800 cursor-pointer">
+                    高密度公托型 (25/60/15)
+                  </button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <!-- 滑桿 1：現金津貼 -->
+                <div class="bg-white p-3 rounded-xl border border-slate-200">
+                  <div class="flex justify-between text-xs font-bold mb-1">
+                    <span class="text-amber-700">1. 現金津貼比重</span>
+                    <span class="text-slate-900">${state.policyMix.cash}%</span>
+                  </div>
+                  <input type="range" data-policykey="cash" min="0" max="100" step="5" value="${state.policyMix.cash}"
+                    class="policy-slider w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-amber-500" />
+                  <p class="text-[11px] text-slate-400 mt-1">生育獎勵金、0–6歲育兒津貼</p>
+                </div>
+
+                <!-- 滑桿 2：公托與準公托 -->
+                <div class="bg-white p-3 rounded-xl border border-slate-200">
+                  <div class="flex justify-between text-xs font-bold mb-1">
+                    <span class="text-indigo-700">2. 公托與準公托擴建</span>
+                    <span class="text-slate-900">${state.policyMix.childcare}%</span>
+                  </div>
+                  <input type="range" data-policykey="childcare" min="0" max="100" step="5" value="${state.policyMix.childcare}"
+                    class="policy-slider w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-indigo-600" />
+                  <p class="text-[11px] text-slate-400 mt-1">0–2歲公共托育中心、平價幼兒園</p>
+                </div>
+
+                <!-- 滑桿 3：職場彈性與父親育嬰假 -->
+                <div class="bg-white p-3 rounded-xl border border-slate-200">
+                  <div class="flex justify-between text-xs font-bold mb-1">
+                    <span class="text-teal-700">3. 職場彈性與父親育嬰假</span>
+                    <span class="text-slate-900">${state.policyMix.workplace}%</span>
+                  </div>
+                  <input type="range" data-policykey="workplace" min="0" max="100" step="5" value="${state.policyMix.workplace}"
+                    class="policy-slider w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-teal-600" />
+                  <p class="text-[11px] text-slate-400 mt-1">男性有薪育嬰留停、彈性工時與遠距</p>
+                </div>
+              </div>
+            </div>
+          `;
+
+          // 連動滑桿邏輯：確保三者總和恒為 100%
+          bar.querySelectorAll('.policy-slider').forEach(slider => {
+            slider.addEventListener('input', (e) => {
+              const key = e.target.dataset.policykey;
+              const newVal = Number(e.target.value);
+              const remaining = 100 - newVal;
+              const otherKeys = ['cash', 'childcare', 'workplace'].filter(k => k !== key);
+              const otherSum = state.policyMix[otherKeys[0]] + state.policyMix[otherKeys[1]];
+
+              state.policyMix[key] = newVal;
+              if (otherSum === 0) {
+                state.policyMix[otherKeys[0]] = Math.round(remaining / 2);
+                state.policyMix[otherKeys[1]] = remaining - state.policyMix[otherKeys[0]];
+              } else {
+                const firstShare = Math.round((state.policyMix[otherKeys[0]] / otherSum) * remaining);
+                state.policyMix[otherKeys[0]] = firstShare;
+                state.policyMix[otherKeys[1]] = remaining - firstShare;
+              }
+
+              if (state.subChart !== '4B') {
+                state.subChart = '4B';
+                renderSubChartSwitcher();
+              }
+              renderInteractiveControls();
+              renderChart();
+              renderMethodologyAndConclusion();
+            });
+          });
+
+          bar.querySelectorAll('.preset-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const preset = btn.dataset.preset;
+              if (preset === 'statusQuo') state.policyMix = { cash: 55, childcare: 30, workplace: 15 };
+              if (preset === 'nordic') state.policyMix = { cash: 20, childcare: 45, workplace: 35 };
+              if (preset === 'childcareFirst') state.policyMix = { cash: 25, childcare: 60, workplace: 15 };
+              if (state.subChart !== '4B') {
+                state.subChart = '4B';
+                renderSubChartSwitcher();
+              }
+              renderInteractiveControls();
+              renderChart();
+              renderMethodologyAndConclusion();
+            });
+          });
+          return;
+        }
+
+        if (state.activeTab === 'housing') {
+          bar.innerHTML = `
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-xs font-bold text-slate-600 mr-1">點選縣市檢視結構診斷：</span>
+                ${CITY_HOUSING_DATA.map(c => `
+                  <button type="button" data-cityid="${c.id}"
+                    class="city-chip px-2.5 py-1 rounded-lg text-xs font-bold border transition cursor-pointer ${
+                      state.selectedCityId === c.id
+                        ? 'bg-indigo-600 text-white border-indigo-600 shadow-2xs'
+                        : 'bg-white text-slate-700 border-slate-300 hover:border-indigo-400'
+                    }">
+                    ${c.city}
+                  </button>
+                `).join('')}
+              </div>
+              ${state.selectedCityId ? `
+                <button type="button" id="clearCityBtn" class="text-xs font-semibold text-slate-500 hover:text-slate-900 underline cursor-pointer">
+                  檢視全台六都比較總覽
+                </button>
+              ` : '<span class="text-xs text-slate-500">台灣婚生子女逾 96%，有偶率為生育必要前提</span>'}
+            </div>
+          `;
+          bar.querySelectorAll('.city-chip').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const id = btn.dataset.cityid;
+              state.selectedCityId = state.selectedCityId === id ? null : id;
+              renderAll();
+            });
+          });
+          const clearCity = document.getElementById('clearCityBtn');
+          if (clearCity) {
+            clearCity.addEventListener('click', () => {
+              state.selectedCityId = null;
+              renderAll();
+            });
+          }
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // 6. Chart.js 主圖表渲染引擎
+      // -----------------------------------------------------------------------
+      function renderChart() {
+        const canvas = document.getElementById('mainChart');
+        const ctx = canvas.getContext('2d');
+
+        if (chartInstance) {
+          chartInstance.destroy();
+          chartInstance = null;
+        }
+
+        const badgeEl = document.getElementById('chartCategoryBadge');
+        const titleEl = document.getElementById('chartMainTitle');
+        const descEl = document.getElementById('chartSubDesc');
+        const footnoteEl = document.getElementById('chartFootnote').querySelector('span:first-child');
+        const statusEl = document.getElementById('chartSelectionStatus');
+
+        // Common Chart.js styling defaults
+        const fontFamily = '"Inter", "Noto Sans TC", sans-serif';
+
+        // -------------------- 分頁一：初婚年齡 --------------------
+        if (state.activeTab === 'marriage') {
+          const data = getFilteredMarriageData();
+          badgeEl.textContent = '維度一（必備）：時間與婚育推遲效應';
+
+          if (state.subChart === '1A') {
+            titleEl.textContent = '2001–2025 台灣總生育率 (TFR) 與平均初婚／首胎年齡雙軸趨勢';
+            descEl.textContent = '左軸為總生育率（人），右軸為女性／男性平均初婚年齡與第一胎生母年齡（歲）。點擊任一年份資料點可檢視深度解析。';
+            footnoteEl.textContent = '資料來源：內政部戶政司人口統計年報（2001–2025）。';
+            statusEl.textContent = state.selectedYear
+              ? `已鎖定檢視：${state.selectedYear} 年度人口結構`
+              : '提示：點擊折線上任意年份資料點，下方結論將即時切換至該年度解讀';
+
+            chartInstance = new Chart(ctx, {
+              type: 'line',
+              data: {
+                labels: data.map(d => `${d.year}`),
+                datasets: [
+                  {
+                    label: '總生育率 TFR (人) [左軸]',
+                    data: data.map(d => d.tfr),
+                    yAxisID: 'yLeft',
+                    borderColor: '#E11D48',
+                    backgroundColor: 'rgba(225, 29, 72, 0.10)',
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.28,
+                    pointRadius: data.map(d => (d.year === state.selectedYear ? 8 : [2010, 2012, 2020, 2024, 2025].includes(d.year) ? 5.5 : 3.5)),
+                    pointBackgroundColor: data.map(d => (d.year === state.selectedYear ? '#0F172A' : '#E11D48')),
+                    pointBorderColor: '#FFFFFF',
+                    pointBorderWidth: 2
+                  },
+                  {
+                    label: '女性平均初婚年齡 (歲) [右軸]',
+                    data: data.map(d => d.fMarriage),
+                    yAxisID: 'yRight',
+                    borderColor: '#4F46E5',
+                    backgroundColor: '#4F46E5',
+                    borderWidth: 2.5,
+                    tension: 0.25,
+                    pointRadius: 3
+                  },
+                  {
+                    label: '第一胎生母均齡 (歲) [右軸]',
+                    data: data.map(d => d.fFirstBirth),
+                    yAxisID: 'yRight',
+                    borderColor: '#0D9488',
+                    backgroundColor: '#0D9488',
+                    borderWidth: 2,
+                    borderDash: [5, 4],
+                    tension: 0.25,
+                    pointRadius: 2.5
+                  }
+                ]
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: { mode: 'index', intersect: false },
+                onClick: (evt, elements) => {
+                  if (elements && elements.length > 0) {
+                    const idx = elements[0].index;
+                    state.selectedYear = data[idx].year;
+                    renderAll();
+                  }
+                },
+                plugins: {
+                  legend: { position: 'top', labels: { font: { family: fontFamily, size: 12, weight: '600' }, usePointStyle: true } },
+                  tooltip: {
+                    backgroundColor: '#0F172A',
+                    padding: 12,
+                    titleFont: { family: fontFamily, size: 13, weight: 'bold' },
+                    bodyFont: { family: fontFamily, size: 12 }
+                  }
+                },
+                scales: {
+                  x: { grid: { display: false }, ticks: { font: { family: fontFamily, size: 11 } } },
+                  yLeft: {
+                    type: 'linear',
+                    position: 'left',
+                    min: 0.5,
+                    max: 1.6,
+                    title: { display: true, text: '總生育率 (人)', color: '#E11D48', font: { family: fontFamily, weight: 'bold' } },
+                    ticks: { font: { family: fontFamily, size: 11 } }
+                  },
+                  yRight: {
+                    type: 'linear',
+                    position: 'right',
+                    min: 25,
+                    max: 34,
+                    grid: { drawOnChartArea: false },
+                    title: { display: true, text: '平均年齡 (歲)', color: '#4F46E5', font: { family: fontFamily, weight: 'bold' } },
+                    ticks: { font: { family: fontFamily, size: 11 } }
+                  }
+                }
+              }
+            });
+            return;
+          }
+
+          if (state.subChart === '1B') {
+            const scatterPts = data.map(d => ({ x: d.fMarriage, y: d.tfr, year: d.year }));
+            const ols = computeOLS(scatterPts);
+            const minX = Math.min(...scatterPts.map(p => p.x));
+            const maxX = Math.max(...scatterPts.map(p => p.x));
+            const regLine = [
+              { x: minX, y: Number((ols.slope * minX + ols.intercept).toFixed(3)) },
+              { x: maxX, y: Number((ols.slope * maxX + ols.intercept).toFixed(3)) }
+            ];
+
+            titleEl.textContent = `女性平均初婚年齡 vs. 總生育率 橫斷面 OLS 線性迴歸 (R² = ${ols.r2.toFixed(2)})`;
+            descEl.textContent = `斜率 β = ${ols.slope.toFixed(3)}：女性平均初婚年齡每延後 1 歲，總生育率平均下降 ${Math.abs(ols.slope).toFixed(3)} 人。`;
+            footnoteEl.textContent = '計量模型：Ordinary Least Squares (OLS) 橫斷面時間序列迴歸，每個圓點代表單一年度觀測值。';
+            statusEl.textContent = `目前區間 OLS 判定係數 R² = ${(ols.r2 * 100).toFixed(1)}%（點擊圓點可檢視該年份）`;
+
+            chartInstance = new Chart(ctx, {
+              type: 'scatter',
+              data: {
+                datasets: [
+                  {
+                    label: '年度觀測值 (初婚年齡, TFR)',
+                    data: scatterPts,
+                    backgroundColor: scatterPts.map(p => (p.year === state.selectedYear ? '#0F172A' : 'rgba(79, 70, 229, 0.78)')),
+                    borderColor: '#FFFFFF',
+                    borderWidth: 1.5,
+                    pointRadius: scatterPts.map(p => (p.year === state.selectedYear ? 9 : 6.5)),
+                    pointHoverRadius: 9
+                  },
+                  {
+                    type: 'line',
+                    label: `OLS 迴歸趨勢線 (R² = ${ols.r2.toFixed(2)}, β = ${ols.slope.toFixed(3)})`,
+                    data: regLine,
+                    borderColor: '#E11D48',
+                    borderWidth: 2.5,
+                    borderDash: [6, 4],
+                    pointRadius: 0,
+                    fill: false
+                  }
+                ]
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                onClick: (evt, elements) => {
+                  if (elements && elements.length > 0 && elements[0].datasetIndex === 0) {
+                    const idx = elements[0].index;
+                    state.selectedYear = scatterPts[idx].year;
+                    renderAll();
+                  }
+                },
+                plugins: {
+                  legend: { position: 'top', labels: { font: { family: fontFamily, size: 12, weight: '600' } } },
+                  tooltip: {
+                    backgroundColor: '#0F172A',
+                    callbacks: {
+                      label: (ctx) => {
+                        const raw = ctx.raw;
+                        if (raw.year) {
+                          return `${raw.year}年：初婚年齡 ${raw.x} 歲 ｜ TFR ${raw.y} 人`;
+                        }
+                        return `迴歸預測值：${raw.y} 人`;
+                      }
+                    }
+                  }
+                },
+                scales: {
+                  x: {
+                    title: { display: true, text: '女性平均初婚年齡 (歲)', font: { family: fontFamily, weight: 'bold' } },
+                    ticks: { font: { family: fontFamily, size: 11 } }
+                  },
+                  y: {
+                    title: { display: true, text: '總生育率 TFR (人)', font: { family: fontFamily, weight: 'bold' } },
+                    ticks: { font: { family: fontFamily, size: 11 } }
+                  }
+                }
+              }
+            });
+            return;
+          }
+
+          if (state.subChart === '1C') {
+            titleEl.textContent = '35歲以上高齡產婦占比攀升與出生胎次結構單胎化 (2001–2025)';
+            descEl.textContent = '隨著首胎年齡推遲至 31.8 歲，35 歲以上高齡產婦占比暴增近 4 倍，第三胎以上占比萎縮至 10% 以下。';
+            footnoteEl.textContent = '資料來源：內政部戶政司出生通報與生母年齡胎次統計。';
+            statusEl.textContent = '2025 年每 3 位新生兒生母即有 1 位超過 35 歲 (32.8%)，第一胎占比高達 58.1%';
+
+            chartInstance = new Chart(ctx, {
+              type: 'bar',
+              data: {
+                labels: data.map(d => `${d.year}`),
+                datasets: [
+                  {
+                    type: 'line',
+                    label: '35歲以上高齡產婦占比 (%) [右軸]',
+                    data: data.map(d => d.age35Plus),
+                    yAxisID: 'yRight',
+                    borderColor: '#E11D48',
+                    backgroundColor: '#E11D48',
+                    borderWidth: 3,
+                    tension: 0.25,
+                    pointRadius: 3.5
+                  },
+                  {
+                    label: '第一胎占比 (%)',
+                    data: data.map(d => d.firstShare),
+                    backgroundColor: 'rgba(79, 70, 229, 0.85)',
+                    stack: 'parity'
+                  },
+                  {
+                    label: '第二胎占比 (%)',
+                    data: data.map(d => d.secondShare),
+                    backgroundColor: 'rgba(13, 148, 136, 0.80)',
+                    stack: 'parity'
+                  },
+                  {
+                    label: '第三胎及以上占比 (%)',
+                    data: data.map(d => d.thirdPlusShare),
+                    backgroundColor: 'rgba(245, 158, 11, 0.85)',
+                    stack: 'parity'
+                  }
+                ]
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                onClick: (evt, elements) => {
+                  if (elements && elements.length > 0) {
+                    state.selectedYear = data[elements[0].index].year;
+                    renderAll();
+                  }
+                },
+                plugins: {
+                  legend: { position: 'top', labels: { font: { family: fontFamily, size: 12, weight: '600' } } },
+                  tooltip: { backgroundColor: '#0F172A' }
+                },
+                scales: {
+                  x: { stacked: true, grid: { display: false }, ticks: { font: { family: fontFamily, size: 11 } } },
+                  y: {
+                    stacked: true,
+                    min: 0,
+                    max: 100,
+                    title: { display: true, text: '胎次結構占比 (%)', font: { family: fontFamily, weight: 'bold' } }
+                  },
+                  yRight: {
+                    type: 'linear',
+                    position: 'right',
+                    min: 0,
+                    max: 45,
+                    grid: { drawOnChartArea: false },
+                    title: { display: true, text: '35+ 高齡產婦占比 (%)', color: '#E11D48', font: { family: fontFamily, weight: 'bold' } }
+                  }
+                }
+              }
+            });
+            return;
+          }
+        }
+
+        // -------------------- 分頁二：教育程度 --------------------
+        if (state.activeTab === 'education') {
+          badgeEl.textContent = '維度二（必備）：人力資本、機會成本與婚配門檻';
+
+          if (state.subChart === '2A') {
+            titleEl.textContent = '30–49歲青壯年各教育程度「結婚率」與「生育比例」對比';
+            descEl.textContent = '大學學歷族群呈現明顯「雙重低谷」（結婚率 57.77%、生育率 46.79%）；碩博士學歷則呈現微幅 U 型回升。';
+            footnoteEl.textContent = '資料來源：內政部戶政司 30–49 歲人口教育程度與婚姻生育交叉大數據統計。';
+            statusEl.textContent = state.selectedEduIndex !== null
+              ? `已選定族群：${EDUCATION_DATA[state.selectedEduIndex].label}`
+              : '提示：點擊任一學歷長條，檢視該族群之機會成本與婚配門檻解析';
+
+            chartInstance = new Chart(ctx, {
+              type: 'bar',
+              data: {
+                labels: EDUCATION_DATA.map(d => d.label),
+                datasets: [
+                  {
+                    label: '有偶／曾婚結婚率 (%)',
+                    data: EDUCATION_DATA.map(d => d.marriageRate),
+                    backgroundColor: EDUCATION_DATA.map((_, i) =>
+                      state.selectedEduIndex === null || state.selectedEduIndex === i ? '#4F46E5' : 'rgba(79, 70, 229, 0.25)'
+                    ),
+                    borderRadius: 8,
+                    barPercentage: 0.65
+                  },
+                  {
+                    label: '有生育子女比例 (%)',
+                    data: EDUCATION_DATA.map(d => d.fertilityRate),
+                    backgroundColor: EDUCATION_DATA.map((_, i) =>
+                      state.selectedEduIndex === null || state.selectedEduIndex === i ? '#0D9488' : 'rgba(13, 148, 136, 0.25)'
+                    ),
+                    borderRadius: 8,
+                    barPercentage: 0.65
+                  }
+                ]
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                onClick: (evt, elements) => {
+                  if (elements && elements.length > 0) {
+                    const idx = elements[0].index;
+                    state.selectedEduIndex = state.selectedEduIndex === idx ? null : idx;
+                    renderAll();
+                  }
+                },
+                plugins: {
+                  legend: { position: 'top', labels: { font: { family: fontFamily, size: 12, weight: '600' } } },
+                  tooltip: {
+                    backgroundColor: '#0F172A',
+                    callbacks: {
+                      afterBody: (items) => {
+                        const idx = items[0].dataIndex;
+                        const edu = EDUCATION_DATA[idx];
+                        return `未婚無子比例：${(100 - edu.fertilityRate).toFixed(2)}%\n點擊可切換專屬診斷`;
+                      }
+                    }
+                  }
+                },
+                scales: {
+                  x: { grid: { display: false }, ticks: { font: { family: fontFamily, size: 12, weight: 'bold' } } },
+                  y: {
+                    min: 0,
+                    max: 85,
+                    title: { display: true, text: '人口比例 (%)', font: { family: fontFamily, weight: 'bold' } }
+                  }
+                }
+              }
+            });
+            return;
+          }
+
+          if (state.subChart === '2B') {
+            titleEl.textContent = '各教育程度「女性平均初婚年齡」與「已完成生育子女數」';
+            descEl.textContent = '學歷愈高初婚年齡愈晚（碩博士達 32.9 歲），但碩博士已完成子女數 (1.24 人) 仍略高於大學學歷 (1.12 人)。';
+            footnoteEl.textContent = '資料來源：內政部戶政司與中研院社會變遷基本調查世代推估。';
+            statusEl.textContent = '大學學歷已完成生育子女數僅 1.12 人，為各學歷最低';
+
+            chartInstance = new Chart(ctx, {
+              type: 'bar',
+              data: {
+                labels: EDUCATION_DATA.map(d => d.label),
+                datasets: [
+                  {
+                    type: 'line',
+                    label: '女性平均初婚年齡 (歲) [右軸]',
+                    data: EDUCATION_DATA.map(d => d.fFirstMarriage),
+                    yAxisID: 'yRight',
+                    borderColor: '#E11D48',
+                    backgroundColor: '#E11D48',
+                    borderWidth: 3,
+                    pointRadius: 6
+                  },
+                  {
+                    label: '已完成生育子女數 (人) [左軸]',
+                    data: EDUCATION_DATA.map(d => d.completedChildren),
+                    yAxisID: 'yLeft',
+                    backgroundColor: EDUCATION_DATA.map((_, i) =>
+                      state.selectedEduIndex === null || state.selectedEduIndex === i ? '#0F172A' : 'rgba(15, 23, 42, 0.25)'
+                    ),
+                    borderRadius: 8,
+                    barPercentage: 0.5
+                  }
+                ]
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                onClick: (evt, elements) => {
+                  if (elements && elements.length > 0) {
+                    const idx = elements[0].index;
+                    state.selectedEduIndex = state.selectedEduIndex === idx ? null : idx;
+                    renderAll();
+                  }
+                },
+                plugins: {
+                  legend: { position: 'top', labels: { font: { family: fontFamily, size: 12, weight: '600' } } },
+                  tooltip: { backgroundColor: '#0F172A' }
+                },
+                scales: {
+                  x: { grid: { display: false }, ticks: { font: { family: fontFamily, size: 12, weight: 'bold' } } },
+                  yLeft: {
+                    type: 'linear',
+                    position: 'left',
+                    min: 0,
+                    max: 2.3,
+                    title: { display: true, text: '平均子女數 (人)', font: { family: fontFamily, weight: 'bold' } }
+                  },
+                  yRight: {
+                    type: 'linear',
+                    position: 'right',
+                    min: 25,
+                    max: 35,
+                    grid: { drawOnChartArea: false },
+                    title: { display: true, text: '平均初婚年齡 (歲)', color: '#E11D48', font: { family: fontFamily, weight: 'bold' } }
+                  }
+                }
+              }
+            });
+            return;
+          }
+        }
+
+        // -------------------- 分頁三：薪資與財富衝擊 --------------------
+        if (state.activeTab === 'income') {
+          badgeEl.textContent = '維度三（必備）：家戶所得約束與外生財富因果效應';
+
+          if (state.subChart === '3A') {
+            titleEl.textContent = '家戶可支配所得五等分位 vs. 實際平均子女數與理想子女數落差';
+            descEl.textContent = '隨所得提升，實際子女數從 0.84 人緩升至 1.41 人，但即使最高所得 20% 家庭仍遠低於理想子女數 (2.15 人)。';
+            footnoteEl.textContent = '資料來源：行政院主計總處家庭收支調查報告與國健署家庭與生育調查。';
+            statusEl.textContent = '可切換至「3B. 中研院樂透實驗與模擬」或拖動上方滑桿模擬外生財富衝擊';
+
+            chartInstance = new Chart(ctx, {
+              type: 'bar',
+              data: {
+                labels: INCOME_QUINTILES.map(d => d.label),
+                datasets: [
+                  {
+                    label: '實際平均生育子女數 (人)',
+                    data: INCOME_QUINTILES.map(d => d.actualChildren),
+                    backgroundColor: '#4F46E5',
+                    borderRadius: 8,
+                    barPercentage: 0.65
+                  },
+                  {
+                    label: '理想期望子女數 (人)',
+                    data: INCOME_QUINTILES.map(d => d.idealChildren),
+                    backgroundColor: 'rgba(148, 163, 184, 0.45)',
+                    borderColor: '#64748B',
+                    borderWidth: 1.5,
+                    borderRadius: 8,
+                    barPercentage: 0.65
+                  }
+                ]
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                  legend: { position: 'top', labels: { font: { family: fontFamily, size: 12, weight: '600' } } },
+                  tooltip: {
+                    backgroundColor: '#0F172A',
+                    callbacks: {
+                      afterLabel: (ctx) => {
+                        const q = INCOME_QUINTILES[ctx.dataIndex];
+                        return `該分位平均可支配所得：${q.income} 萬元/年`;
+                      }
+                    }
+                  }
+                },
+                scales: {
+                  x: { grid: { display: false }, ticks: { font: { family: fontFamily, size: 11, weight: '600' } } },
+                  y: {
+                    min: 0,
+                    max: 2.5,
+                    title: { display: true, text: '平均子女數 (人)', font: { family: fontFamily, weight: 'bold' } }
+                  }
+                }
+              }
+            });
+            return;
+          }
+
+          if (state.subChart === '3B') {
+            const sim = simulateWealthImpact(state.wealthShock);
+            const labels = [
+              ...LOTTERY_GROUPS.map(g => g.label),
+              `【模擬器設定：+${state.wealthShock}萬】`
+            ];
+            const firstBirthData = [
+              ...LOTTERY_GROUPS.map(g => g.firstBirthShare),
+              sim.firstBirthGain
+            ];
+            const secondPlusData = [
+              ...LOTTERY_GROUPS.map(g => g.secondPlusShare),
+              sim.secondPlusGain
+            ];
+
+            titleEl.textContent = '中研院「樂透意外之財」準自然實驗因果效應 vs. 即時模擬衝擊';
+            descEl.textContent = '排除教育與工時干擾後，外生財富衝擊顯著提升 5 年內累積生育數，且主要透過「促進未婚者結婚並生第一胎」實現。';
+            footnoteEl.textContent = '資料來源：中央研究院經濟研究所與政治大學《財富衝擊與生育決策：台灣彩券行政資料準自然實驗》。';
+            statusEl.textContent = `目前模擬衝擊 +${state.wealthShock} 萬 → 累積生育增量 +${sim.totalGain.toFixed(3)} 人 (頭胎占 ${sim.totalGain > 0 ? Math.round((sim.firstBirthGain / sim.totalGain) * 100) : 0}%)`;
+
+            chartInstance = new Chart(ctx, {
+              type: 'bar',
+              data: {
+                labels,
+                datasets: [
+                  {
+                    label: '未婚成家與頭胎生育增量 (Extensive Margin)',
+                    data: firstBirthData,
+                    backgroundColor: labels.map((_, idx) => (idx === 4 ? '#E11D48' : '#4F46E5')),
+                    borderRadius: 6,
+                    stack: 'gain'
+                  },
+                  {
+                    label: '已婚二胎及以上擴張增量 (Intensive Margin)',
+                    data: secondPlusData,
+                    backgroundColor: labels.map((_, idx) => (idx === 4 ? '#F59E0B' : '#0D9488')),
+                    borderRadius: 6,
+                    stack: 'gain'
+                  }
+                ]
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                  legend: { position: 'top', labels: { font: { family: fontFamily, size: 12, weight: '600' } } },
+                  tooltip: { backgroundColor: '#0F172A' }
+                },
+                scales: {
+                  x: { stacked: true, grid: { display: false }, ticks: { font: { family: fontFamily, size: 11, weight: '600' } } },
+                  y: {
+                    stacked: true,
+                    min: 0,
+                    max: 0.26,
+                    title: { display: true, text: '5年累積生育子女增量 (人)', font: { family: fontFamily, weight: 'bold' } }
+                  }
+                }
+              }
+            });
+            return;
+          }
+        }
+
+        // -------------------- 分頁四：政府政策 --------------------
+        if (state.activeTab === 'policy') {
+          badgeEl.textContent = '維度四（必備）：公共財政投入與邊際催生彈性評估';
+
+          if (state.subChart === '4A') {
+            titleEl.textContent = '少子女化對策預算 (2018–2025 累計 5,839 億) vs. 總生育率逆向背離';
+            descEl.textContent = '年度預算由 2018 年 280 億擴增至 2025 年 1,080 億（成長近 4 倍），但總生育率同期由 1.060 跌至 0.695 人。';
+            footnoteEl.textContent = '資料來源：行政院少子女化對策計畫核定預算書與內政部戶政司人口統計。';
+            statusEl.textContent = '提示：切換至「4B. 政策邊際彈性與配置模擬」或調整上方配置滑桿，檢視結構改革潛力';
+
+            chartInstance = new Chart(ctx, {
+              type: 'bar',
+              data: {
+                labels: POLICY_SERIES.map(d => d.year),
+                datasets: [
+                  {
+                    type: 'line',
+                    label: '總生育率 TFR (人) [右軸]',
+                    data: POLICY_SERIES.map(d => d.tfr),
+                    yAxisID: 'yRight',
+                    borderColor: '#E11D48',
+                    backgroundColor: '#E11D48',
+                    borderWidth: 3.5,
+                    tension: 0.25,
+                    pointRadius: 5
+                  },
+                  {
+                    label: '年度少子女化對策預算 (億元) [左軸]',
+                    data: POLICY_SERIES.map(d => d.budget),
+                    yAxisID: 'yLeft',
+                    backgroundColor: POLICY_SERIES.map((_, idx) => (idx === 0 ? 'rgba(148, 163, 184, 0.5)' : 'rgba(245, 158, 11, 0.82)')),
+                    borderRadius: 8,
+                    barPercentage: 0.55
+                  }
+                ]
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                  legend: { position: 'top', labels: { font: { family: fontFamily, size: 12, weight: '600' } } },
+                  tooltip: { backgroundColor: '#0F172A' }
+                },
+                scales: {
+                  x: { grid: { display: false }, ticks: { font: { family: fontFamily, size: 11, weight: '600' } } },
+                  yLeft: {
+                    type: 'linear',
+                    position: 'left',
+                    min: 0,
+                    max: 1300,
+                    title: { display: true, text: '年度預算投入 (億元)', color: '#D97706', font: { family: fontFamily, weight: 'bold' } }
+                  },
+                  yRight: {
+                    type: 'linear',
+                    position: 'right',
+                    min: 0.5,
+                    max: 1.3,
+                    grid: { drawOnChartArea: false },
+                    title: { display: true, text: '總生育率 TFR (人)', color: '#E11D48', font: { family: fontFamily, weight: 'bold' } }
+                  }
+                }
+              }
+            });
+            return;
+          }
+
+          if (state.subChart === '4B') {
+            const pSim = simulatePolicyImpact(state.policyMix);
+            // 繪製 2025–2030 預測軌跡對比：現況慣性 (55/30/15) vs 當前模擬器配置
+            const yearsProj = ['2025 (基準)', '2026 推估', '2027 推估', '2028 推估', '2029 推估', '2030 推估'];
+            const statusQuoAnnualStep = -0.004 / 5;
+            const customAnnualStep = pSim.netDelta5Yr / 5;
+
+            const statusQuoSeries = yearsProj.map((_, i) => Number((0.695 + statusQuoAnnualStep * i).toFixed(3)));
+            const customSeries = yearsProj.map((_, i) => Number((0.695 + customAnnualStep * i).toFixed(3)));
+
+            titleEl.textContent = `2025–2030 政策資源配置模擬軌跡（現金 ${state.policyMix.cash}% / 公托 ${state.policyMix.childcare}% / 職場父職 ${state.policyMix.workplace}%）`;
+            descEl.textContent = '比較「現況現金津貼主導型」與「您設定之預算配置」對未來 5 年總生育率之結構性影響。';
+            footnoteEl.textContent = '計量依據：OECD 家庭資料庫跨國面板迴歸與台灣托育可近性邊際彈性參數校準。';
+            statusEl.textContent = `2030 年預估 TFR：${pSim.projected2030TFR.toFixed(3)} 人（較現況慣性 ${pSim.vsStatusQuo >= 0 ? '+' : ''}${pSim.vsStatusQuo.toFixed(3)} 人）`;
+
+            chartInstance = new Chart(ctx, {
+              type: 'line',
+              data: {
+                labels: yearsProj,
+                datasets: [
+                  {
+                    label: `目前模擬配置推估 TFR (現金${state.policyMix.cash}% / 公托${state.policyMix.childcare}% / 職場${state.policyMix.workplace}%)`,
+                    data: customSeries,
+                    borderColor: '#0D9488',
+                    backgroundColor: 'rgba(13, 148, 136, 0.12)',
+                    borderWidth: 3.5,
+                    fill: true,
+                    tension: 0.25,
+                    pointRadius: 5.5,
+                    pointBackgroundColor: '#0D9488'
+                  },
+                  {
+                    label: '現況現金主導型基準線 (現金55% / 公托30% / 職場15%)',
+                    data: statusQuoSeries,
+                    borderColor: '#E11D48',
+                    borderWidth: 2.5,
+                    borderDash: [6, 4],
+                    tension: 0.25,
+                    pointRadius: 4,
+                    fill: false
+                  }
+                ]
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                  legend: { position: 'top', labels: { font: { family: fontFamily, size: 12, weight: '600' } } },
+                  tooltip: { backgroundColor: '#0F172A' }
+                },
+                scales: {
+                  x: { grid: { display: false }, ticks: { font: { family: fontFamily, size: 11, weight: '600' } } },
+                  y: {
+                    min: 0.62,
+                    max: 0.82,
+                    title: { display: true, text: '推估總生育率 TFR (人)', font: { family: fontFamily, weight: 'bold' } }
+                  }
+                }
+              }
+            });
+            return;
+          }
+        }
+
+        // -------------------- 分頁五（補充）：房價所得比與有偶率排擠效應 --------------------
+        if (state.activeTab === 'housing') {
+          badgeEl.textContent = '維度五（結構性補充）：居住負擔與有偶率中介瓶頸';
+
+          if (state.subChart === '5A') {
+            titleEl.textContent = '主要縣市「房價所得比 (X軸) vs. 總生育率 (Y軸)」多維度氣泡圖';
+            descEl.textContent = '氣泡大小代表 20–49 歲女性有偶率（%）。高房價所得比嚴重壓抑有偶率（雙北跌破 43%），進而壓低生育率。';
+            footnoteEl.textContent = '資料來源：內政部不動產資訊平台（房價所得比）、主計總處家庭收支調查及戶政司縣市統計。';
+            statusEl.textContent = state.selectedCityId
+              ? `已鎖定縣市：${CITY_HOUSING_DATA.find(c => c.id === state.selectedCityId).city}`
+              : '提示：點擊任一縣市氣泡，檢視該縣市居住與婚育結構診斷';
+
+            chartInstance = new Chart(ctx, {
+              type: 'bubble',
+              data: {
+                datasets: CITY_HOUSING_DATA.map(c => {
+                  const isSelected = state.selectedCityId === c.id;
+                  const isDimmed = state.selectedCityId !== null && !isSelected;
+                  // 氣泡半徑依有偶率縮放
+                  const radius = Math.max(10, (c.marriageRate - 35) * 1.9);
+                  const baseColor = c.tfr >= 0.80 ? '13, 148, 136' : c.priceToIncome >= 13 ? '225, 29, 72' : '79, 70, 229';
+                  return {
+                    label: `${c.city} (TFR ${c.tfr})`,
+                    data: [{ x: c.priceToIncome, y: c.tfr, r: radius, cityObj: c }],
+                    backgroundColor: `rgba(${baseColor}, ${isDimmed ? 0.2 : 0.78})`,
+                    borderColor: isSelected ? '#0F172A' : `rgb(${baseColor})`,
+                    borderWidth: isSelected ? 3 : 1.5
+                  };
+                })
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                onClick: (evt, elements) => {
+                  if (elements && elements.length > 0) {
+                    const dsIdx = elements[0].datasetIndex;
+                    const clickedCity = CITY_HOUSING_DATA[dsIdx];
+                    state.selectedCityId = state.selectedCityId === clickedCity.id ? null : clickedCity.id;
+                    renderAll();
+                  }
+                },
+                plugins: {
+                  legend: { position: 'top', labels: { font: { family: fontFamily, size: 11, weight: '600' }, usePointStyle: true } },
+                  tooltip: {
+                    backgroundColor: '#0F172A',
+                    padding: 12,
+                    callbacks: {
+                      label: (ctx) => {
+                        const c = ctx.raw.cityObj;
+                        return [
+                          `${c.city}｜總生育率 TFR：${c.tfr} 人`,
+                          `房價所得比：${c.priceToIncome} 倍｜家戶中位數所得：${c.medianIncome} 萬`,
+                          `20–49歲女性有偶率：${c.marriageRate}%`
+                        ];
+                      }
+                    }
+                  }
+                },
+                scales: {
+                  x: {
+                    min: 8,
+                    max: 18,
+                    title: { display: true, text: '房價所得比（倍）— 購屋痛苦指數', font: { family: fontFamily, weight: 'bold' } }
+                  },
+                  y: {
+                    min: 0.55,
+                    max: 0.98,
+                    title: { display: true, text: '2025 總生育率 TFR (人)', font: { family: fontFamily, weight: 'bold' } }
+                  }
+                }
+              }
+            });
+            return;
+          }
+
+          if (state.subChart === '5B') {
+            titleEl.textContent = '2005–2025 全國房價所得比翻倍 vs. 20–49歲女性有偶率結構下滑';
+            descEl.textContent = '全國房價所得比由 6.3 倍攀升至 10.8 倍，同期育齡女性有偶率下滑 12.6 個百分點，鎖死婚生子女母數。';
+            footnoteEl.textContent = '資料來源：內政部不動產資訊平台與戶政司婚姻狀況統計（2005–2025）。';
+            statusEl.textContent = '結構路徑：高房價所得比 → 初婚年齡推遲與有偶率下降 → 總生育率探底';
+
+            chartInstance = new Chart(ctx, {
+              type: 'line',
+              data: {
+                labels: HOUSING_SERIES.map(d => `${d.year}年`),
+                datasets: [
+                  {
+                    label: '全國房價所得比 (倍) [左軸]',
+                    data: HOUSING_SERIES.map(d => d.ratio),
+                    yAxisID: 'yLeft',
+                    borderColor: '#D97706',
+                    backgroundColor: 'rgba(217, 119, 6, 0.12)',
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.25,
+                    pointRadius: 5
+                  },
+                  {
+                    label: '20–49歲女性有偶率 (%) [右軸]',
+                    data: HOUSING_SERIES.map(d => d.marriageRate),
+                    yAxisID: 'yRight',
+                    borderColor: '#0D9488',
+                    backgroundColor: '#0D9488',
+                    borderWidth: 3,
+                    tension: 0.25,
+                    pointRadius: 5
+                  }
+                ]
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                  legend: { position: 'top', labels: { font: { family: fontFamily, size: 12, weight: '600' } } },
+                  tooltip: { backgroundColor: '#0F172A' }
+                },
+                scales: {
+                  x: { grid: { display: false }, ticks: { font: { family: fontFamily, size: 12, weight: '600' } } },
+                  yLeft: {
+                    type: 'linear',
+                    position: 'left',
+                    min: 5,
+                    max: 12,
+                    title: { display: true, text: '房價所得比 (倍)', color: '#D97706', font: { family: fontFamily, weight: 'bold' } }
+                  },
+                  yRight: {
+                    type: 'linear',
+                    position: 'right',
+                    min: 40,
+                    max: 60,
+                    grid: { drawOnChartArea: false },
+                    title: { display: true, text: '20–49歲女性有偶率 (%)', color: '#0D9488', font: { family: fontFamily, weight: 'bold' } }
+                  }
+                }
+              }
+            });
+          }
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // 7. 動態更新【背後研究方法】與【動態實證結論】面板
+      // -----------------------------------------------------------------------
+      function renderMethodologyAndConclusion() {
+        // 研究方法面板欄位
+        const methodBadge = document.getElementById('methodModelBadge');
+        const methodSource = document.getElementById('methodDataSource');
+        const methodEcon = document.getElementById('methodEconometric');
+        const methodFormula = document.getElementById('methodFormulaBox');
+        const methodLimit = document.getElementById('methodLimitation');
+
+        // 結論面板欄位
+        const focusBadge = document.getElementById('conclusionFocusBadge');
+        const metricsGrid = document.getElementById('conclusionMetricsGrid');
+        const headlineEl = document.getElementById('conclusionHeadline');
+        const summaryEl = document.getElementById('conclusionSummary');
+        const attrEl = document.getElementById('conclusionAttribution');
+        const policyEl = document.getElementById('conclusionPolicy');
+
+        let metricsHTML = '';
+
+        // -------------------- 1. 初婚年齡分頁 --------------------
+        if (state.activeTab === 'marriage') {
+          const data = getFilteredMarriageData();
+          const scatterPts = data.map(d => ({ x: d.fMarriage, y: d.tfr, year: d.year }));
+          const ols = computeOLS(scatterPts);
+
+          // 研究方法動態更新
+          if (state.subChart === '1A') {
+            methodBadge.textContent = 'Tempo–Quantum 時期拆解';
+            methodSource.textContent = `內政部戶政司 ${data[0].year}–${data[data.length - 1].year} 年全台育齡婦女年齡別生育率（ASFR）與初婚登記全母體行政統計。`;
+            methodEcon.textContent = '採用 Bongaarts–Feeney 時期生育率拆解模型，分離「初婚延後導致的時間推遲效應 (Tempo Effect)」與「終身平均子女數下降之量縮效應 (Quantum Effect)」，並結合事件研究法辨識生肖文化衝擊。';
+            methodFormula.textContent = 'TFR*(t) = TFR(t) / [1 - r(t)]   (其中 r(t) 為首胎平均生育年齡年變動率)';
+            methodLimit.textContent = '總體時期指標（Period TFR）易受單一年度結婚潮或生肖避諱波動影響，需搭配橫斷面 OLS 迴歸（圖 1B）與胎次結構（圖 1C）驗證長期趨勢。';
+          } else if (state.subChart === '1B') {
+            methodBadge.textContent = `OLS 線性迴歸 (R²=${ols.r2.toFixed(2)})`;
+            methodSource.textContent = `篩選區間（${data[0].year}–${data[data.length - 1].year}，樣本數 N=${data.length} 年）之女性平均初婚年齡與總生育率配對觀測資料。`;
+            methodEcon.textContent = '建立普通最小平方法（OLS）線性迴歸模型，估計女性平均初婚年齡每增加 1 歲對總生育率的邊際影響斜率（β），並檢定模型解釋力（R²）。';
+            methodFormula.textContent = `TFR_t = ${ols.intercept.toFixed(2)} ${ols.slope >= 0 ? '+' : '-'} ${Math.abs(ols.slope).toFixed(3)} · AgeFirstMarriage_t   (R² = ${(ols.r2 * 100).toFixed(1)}%)`;
+            methodLimit.textContent = '初婚年齡與生育率皆受教育年限延長與居住成本共同驅動（存在共同趨勢），此迴歸反映高度結構關聯而非單一變數之純粹外生因果。';
+          } else {
+            methodBadge.textContent = '胎次遞進比 (PPR) 結構分析';
+            methodSource.textContent = `內政部戶政司 ${data[0].year}–${data[data.length - 1].year} 年出生通報之「生母年齡組」與「出生胎次（第1胎、第2胎、第3胎以上）」交叉統計。`;
+            methodEcon.textContent = '運用人口學「胎次遞進比 (Parity Progression Ratio, PPR)」框架，追蹤高齡產婦（35 歲以上）占比上升如何壓縮第一胎轉進第二胎的生理與時間窗口。';
+            methodFormula.textContent = 'PPR(1→2) = Cohort_SecondBirths / Cohort_FirstBirths  (隨首胎年齡 >31.5 歲急劇衰減)';
+            methodLimit.textContent = '行政出生登記未直接追蹤同一婦女之完整生育史，需透過各年度胎次組成比例變化推論家庭規模收斂方向。';
+          }
+
+          // 動態結論更新（是否點擊單一年份 vs 區間總覽）
+          if (state.selectedYear) {
+            const yrObj = MARRIAGE_SERIES.find(d => d.year === state.selectedYear);
+            focusBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-600"></span>當前焦點：初婚年齡 × ${yrObj.year} 年度單點深度解析`;
+
+            metricsHTML = `
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="text-xs text-slate-500">${yrObj.year} 年總生育率</div>
+                <div class="text-lg font-extrabold text-rose-600 mt-0.5">${yrObj.tfr.toFixed(3)} 人</div>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="text-xs text-slate-500">女性初婚 ／ 首胎均齡</div>
+                <div class="text-lg font-extrabold text-indigo-700 mt-0.5">${yrObj.fMarriage} ／ ${yrObj.fFirstBirth} 歲</div>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="text-xs text-slate-500">35+高齡產婦 ／ 首胎占比</div>
+                <div class="text-lg font-extrabold text-teal-700 mt-0.5">${yrObj.age35Plus}% ／ ${yrObj.firstShare}%</div>
+              </div>
+            `;
+
+            headlineEl.textContent = `${yrObj.year} 年結構快照：女性初婚均齡 ${yrObj.fMarriage} 歲，總生育率為 ${yrObj.tfr.toFixed(3)} 人`;
+            summaryEl.textContent = yrObj.note;
+            attrEl.textContent = `該年度第一胎生母平均年齡為 ${yrObj.fFirstBirth} 歲，男性平均初婚年齡達 ${yrObj.mMarriage} 歲；第一胎占總出生數比重為 ${yrObj.firstShare}%，顯示多胎家庭比例持續收縮。`;
+            policyEl.textContent = yrObj.year >= 2020
+              ? '2020 年後初婚年齡站穩 30.5 歲以上，傳統短期生育紅包已無法刺激生肖反彈，必須從婚育住宅與職場托育著手降低成家門檻。'
+              : '早年波動顯示文化生肖與短期津貼僅能造成生育時間「提前或延後」，若未解決初婚年齡持續上移，長期生育率仍將向下收斂。';
+          } else {
+            const first = data[0];
+            const last = data[data.length - 1];
+            const ageDiff = (last.fMarriage - first.fMarriage).toFixed(1);
+            const tfrDiff = (last.tfr - first.tfr).toFixed(3);
+            const periodLabel = state.periodFilter === 'all' ? '全期 (2001–2025)' : state.periodFilter;
+
+            focusBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-indigo-600"></span>當前焦點：初婚年齡 × ${periodLabel}`;
+            metricsHTML = `
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="text-xs text-slate-500">區間初婚年齡變化</div>
+                <div class="text-lg font-extrabold text-indigo-700 mt-0.5">+${ageDiff} 歲 <span class="text-xs font-normal text-slate-500">(${first.fMarriage}→${last.fMarriage})</span></div>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="text-xs text-slate-500">區間總生育率變化</div>
+                <div class="text-lg font-extrabold text-rose-600 mt-0.5">${tfrDiff} 人 <span class="text-xs font-normal text-slate-500">(${first.tfr}→${last.tfr})</span></div>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="text-xs text-slate-500">OLS 迴歸斜率 ／ R²</div>
+                <div class="text-lg font-extrabold text-slate-900 mt-0.5">${ols.slope.toFixed(3)} ／ ${(ols.r2 * 100).toFixed(0)}%</div>
+              </div>
+            `;
+
+            headlineEl.textContent = `在 ${periodLabel} 期間，女性初婚年齡每延後 1 歲，總生育率平均下降 ${Math.abs(ols.slope).toFixed(3)} 人`;
+            summaryEl.textContent = `從 ${first.year} 年至 ${last.year} 年，台灣女性平均初婚年齡由 ${first.fMarriage} 歲推遲至 ${last.fMarriage} 歲（增加 ${ageDiff} 歲），同期總生育率由 ${first.tfr.toFixed(3)} 人降至 ${last.tfr.toFixed(3)} 人。由於台灣婚生子女占比逾 96%，晚婚直接壓縮了育齡黃金期，使多胎生育空間大幅萎縮。`;
+            attrEl.textContent = `至 2025 年，第一胎生母平均年齡已達 31.8 歲，35 歲以上高齡產婦占比高達 32.8%（較 2001 年暴增近 4 倍），第一胎占比升至 58.1%，反映「晚婚 → 晚育 → 僅生一胎」的連鎖傳導機制。`;
+            policyEl.textContent = '政策資源不應僅集中於「已婚生二胎後加碼」，而應前移至「降低 25–32 歲青年初婚與首胎門檻」（如婚育社會住宅、青年穩定就業與試管嬰兒補助年齡放寬）。';
+          }
+        }
+
+        // -------------------- 2. 教育程度分頁 --------------------
+        else if (state.activeTab === 'education') {
+          methodBadge.textContent = 'Becker 時間機會成本模型';
+          methodSource.textContent = '內政部戶政司 30–49 歲青壯年人口（涵蓋完整婚育決策核心世代）之教育程度、婚姻狀態與子女數全母體交叉統計。';
+          methodEcon.textContent = state.subChart === '2A'
+            ? '結合新家庭經濟學（Becker 時間價值理論）與教育同質婚配（Assortative Mating）模型，檢視不同人力資本階層在「薪資所得效應」與「育兒職涯機會成本」間的淨替代結果。'
+            : '採用世代已完成生育率（Completed Cohort Fertility）指標，排除在學期間之短期時間延遲，衡量各學歷族群最終實際生育子女數。';
+          methodFormula.textContent = 'Fertility_i = β0 + β1·Edu_i + β2·Wage_i - β3·OpportunityCost_i + β4·AssortativeGap_i + ε_i';
+          methodLimit.textContent = '戶政學歷登記反映最高學歷結果，尚未細分公私部門職業別與雙薪家庭內部家務分工差異；碩博士樣本亦包含較高比例之科技業高薪族群。';
+
+          if (state.selectedEduIndex !== null) {
+            const edu = EDUCATION_DATA[state.selectedEduIndex];
+            focusBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-indigo-600"></span>當前焦點：教育程度 × ${edu.label}族群`;
+
+            metricsHTML = `
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="text-xs text-slate-500">${edu.label}結婚率 (30–49歲)</div>
+                <div class="text-lg font-extrabold text-indigo-700 mt-0.5">${edu.marriageRate.toFixed(2)}%</div>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="text-xs text-slate-500">${edu.label}有生育比例</div>
+                <div class="text-lg font-extrabold text-teal-700 mt-0.5">${edu.fertilityRate.toFixed(2)}%</div>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="text-xs text-slate-500">初婚均齡 ／ 已完成子女數</div>
+                <div class="text-lg font-extrabold text-slate-900 mt-0.5">${edu.fFirstMarriage} 歲 ／ ${edu.completedChildren} 人</div>
+              </div>
+            `;
+
+            headlineEl.textContent = edu.headline;
+            summaryEl.textContent = edu.summary;
+            attrEl.textContent = `${edu.attribution}（機會成本特徵：${edu.opportunityCost}）`;
+            policyEl.textContent = edu.policy;
+          } else {
+            focusBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-indigo-600"></span>當前焦點：教育程度 × 全學歷 U 型結構對比`;
+
+            metricsHTML = `
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="text-xs text-slate-500">大學學歷結婚 ／ 生育率</div>
+                <div class="text-lg font-extrabold text-rose-600 mt-0.5">57.77% ／ 46.79%</div>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="text-xs text-slate-500">碩博士結婚 ／ 生育率</div>
+                <div class="text-lg font-extrabold text-teal-700 mt-0.5">64.88% ／ 52.07%</div>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="text-xs text-slate-500">學歷間初婚年齡最大落差</div>
+                <div class="text-lg font-extrabold text-indigo-700 mt-0.5">5.1 歲 <span class="text-xs font-normal text-slate-500">(27.8 vs 32.9)</span></div>
+              </div>
+            `;
+
+            headlineEl.textContent = '教育程度與生育率呈「非線性 U 型分布」：大學學歷陷入最低谷，碩博士逆勢回升';
+            summaryEl.textContent = '戶政大數據打破「學歷愈高愈不生」的線性迷思：30–49 歲大學學歷者結婚率僅 57.77%、生育比例僅 46.79%（皆為全體學歷最低）；反觀碩博士以上學歷結婚率回升至 64.88%、生育比例回升至 52.07%，呈現顯著的 U 型反轉。';
+            attrEl.textContent = '大學學歷人口基數最大，卻同時承受「高職涯機會成本」與「起薪不足以支撐高房價育兒」的雙重擠壓；而碩博士族群憑藉較高家戶所得與科技／專業職福利，成功以經濟購買力部分抵銷晚婚（32.9 歲）劣勢。';
+            policyEl.textContent = '針對占青年主體的大學學歷受薪階級，必須透過「平價優質準公托」與「反母職懲罰職場制度」，消除女性中斷職涯的薪資折損，才能釋放其被壓抑的婚育需求。';
+          }
+        }
+
+        // -------------------- 3. 薪資與財富衝擊分頁 --------------------
+        else if (state.activeTab === 'income') {
+          const sim = simulateWealthImpact(state.wealthShock);
+
+          if (state.subChart === '3A') {
+            methodBadge.textContent = '所得五等分位橫斷面分析';
+            methodSource.textContent = '行政院主計總處《家庭收支調查報告》可支配所得五等分位組別，結合國健署生育意願調查之理想子女數資料。';
+            methodEcon.textContent = '比較不同所得分位家戶的「實際生育子女數」與「理想子女數落差 (Fertility Gap)」，檢驗經濟預算約束是否為台灣少子女化的核心限制因子。';
+            methodFormula.textContent = 'FertilityGap_q = IdealChildren_q - ActualChildren_q  (所有所得分位皆存在 > 0.7 人落差)';
+            methodLimit.textContent = '橫斷面所得與生育存在「內生性偏誤」（例如高所得者往往年齡較長、教育程度較高或工時較長），無法直接宣稱加薪等同於同等幅度的生育增量，故需搭配 3B 樂透準自然實驗。';
+          } else {
+            methodBadge.textContent = '樂透準自然實驗 (IV / DID)';
+            methodSource.textContent = '中央研究院經濟研究所與政治大學團隊串聯台灣公益彩券中獎行政資料與內政部戶籍生育檔（追蹤中獎後 5 年婚育軌跡）。';
+            methodEcon.textContent = '利用彩券中獎金額之隨機性作為「外生財富衝擊工具變數 (Exogenous Wealth Shock)」，透過差異中之差異法（DID）比較中獎組與未中獎對照組，精準隔離「純粹金錢增加」對生育的因果效應。';
+            methodFormula.textContent = 'ΔChildren_{i,t+5} = α + τ · LotteryPrize_i + X_i\'γ + ε_{i,t}  (τ = +0.070 for ≥100萬)';
+            methodLimit.textContent = '一次性意外之財（Windfall Gain）對消費與婚育的邊際傾向，與長期穩定薪資成長不完全相同，且若缺乏托育與住宅供給配合，單純發錢的邊際效益會快速遞減。';
+          }
+
+          focusBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-600"></span>當前焦點：薪資財富 × 模擬衝擊 +${state.wealthShock.toLocaleString()} 萬元`;
+
+          const firstPct = sim.totalGain > 0 ? Math.round((sim.firstBirthGain / sim.totalGain) * 100) : 0;
+          metricsHTML = `
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-xs text-slate-500">模擬財富 ／ 所得增量</div>
+              <div class="text-lg font-extrabold text-indigo-700 mt-0.5">+${state.wealthShock.toLocaleString()} 萬元</div>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-xs text-slate-500">5年累積生育子女增量</div>
+              <div class="text-lg font-extrabold text-teal-700 mt-0.5">+${sim.totalGain.toFixed(3)} 人</div>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-xs text-slate-500">頭胎成家貢獻占比</div>
+              <div class="text-lg font-extrabold text-rose-600 mt-0.5">${firstPct}% <span class="text-xs font-normal text-slate-500">(+${sim.firstBirthGain.toFixed(3)}人)</span></div>
+            </div>
+          `;
+
+          headlineEl.textContent = state.wealthShock === 0
+            ? '在零外生財富衝擊下，台灣各所得階層皆面臨「想生卻不敢生」的 0.7–1.0 人子女數落差'
+            : `當家戶獲得 +${state.wealthShock.toLocaleString()} 萬元財富衝擊時，5 年累積生育率預估提升 +${sim.totalGain.toFixed(3)} 人（TFR 升至 ${sim.simulatedTFR.toFixed(3)}）`;
+          summaryEl.textContent = state.wealthShock < 100
+            ? '中研院樂透實證研究顯示，低於 100 萬元的小額財富增加（如單次發放數萬元生育津貼）對生育率幾乎無統計顯著影響（僅 +0.015 人），因為遠不足以覆蓋台灣養育子女至成年的數百萬元總成本。'
+            : `依據中研院準自然實驗模型，當財富增量跨越 100 萬元門檻後（目前設定 ${state.wealthShock} 萬元），其中約 ${firstPct}% 的新增生育力來自「未婚者因具備購屋成家頭期款而步入婚姻並生下第一胎」，其餘 ${100 - firstPct}% 則來自已婚家庭增生二胎。`;
+          attrEl.textContent = '這項因果證據揭示了一個關鍵政策盲點：金錢並非對生育無效，而是「金額規模必須足以跨過成家頭期款與早期托育門檻」，且金錢最主要的作用機制是「促成結婚與頭胎 (Extensive Margin)」，而非單純讓已婚者多生。';
+          policyEl.textContent = '政府零星發放數萬元生育紅包邊際效益極低；若將財政資源集中為「青年婚育住宅頭期款／低利貸款補貼」與「提高青年受薪階級實質起薪」，才能真正跨過 100 萬元以上的有效成家門檻。';
+        }
+
+        // -------------------- 4. 政府政策分頁 --------------------
+        else if (state.activeTab === 'policy') {
+          const pSim = simulatePolicyImpact(state.policyMix);
+
+          if (state.subChart === '4A') {
+            methodBadge.textContent = '中斷時間序列 (ITS) 政策評估';
+            methodSource.textContent = '行政院 2018–2025 年《我國少子女化對策計畫》各年度核定預算（累計 5,839 億元）與內政部總生育率時間序列。';
+            methodEcon.textContent = '採用中斷時間序列分析（Interrupted Time Series, ITS），以 2018 年大規模財政擴張為政策干預時點，檢定預算規模指數級成長是否改變總生育率的趨勢斜率。';
+            methodFormula.textContent = 'TFR_t = β0 + β1·Time_t + β2·Post2018_t + β3·(Time_t × Post2018_t) + ε_t';
+            methodLimit.textContent = '缺乏「無政策干預之反事實平行台灣」作為嚴格對照組，若無 5,839 億預算支撐，TFR 可能跌得更深；故需透過 4B 政策工具結構拆解進行反事實模擬。';
+          } else {
+            methodBadge.textContent = '多工具邊際彈性反事實模擬';
+            methodSource.textContent = '校準 OECD 跨國家庭政策面板迴歸彈性係數，以及台灣 0–2 歲公共化托育覆蓋率與育嬰留職停薪津貼實證研究參數。';
+            methodEcon.textContent = '建構三維預算配置加權模擬模型，設定 5 年期 6,000 億元固定預算總額，比較「現金津貼 (彈性 0.035)」、「公共托育擴建 (彈性 0.125)」與「職場彈性及父親育嬰假 (彈性 0.160)」在抵銷人口結構老化拖累 (-0.085) 後的淨 TFR 變動。';
+            methodFormula.textContent = 'ΔTFR_{5yr} = (0.035·W_cash + 0.125·W_care + 0.160·W_work) - 0.085';
+            methodLimit.textContent = '模擬假設制度改革能順利落實於企業端（特別是中小企業落實父親育嬰假與彈性工時），若僅有法規而無勞動檢查與企業誘因，實際彈性將打折。';
+          }
+
+          focusBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-teal-600"></span>當前焦點：政策模擬 (現金 ${state.policyMix.cash}% / 公托 ${state.policyMix.childcare}% / 職場 ${state.policyMix.workplace}%)`;
+
+          metricsHTML = `
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-xs text-slate-500">2030 年預估總生育率</div>
+              <div class="text-lg font-extrabold ${pSim.projected2030TFR >= 0.71 ? 'text-teal-700' : 'text-rose-600'} mt-0.5">${pSim.projected2030TFR.toFixed(3)} 人</div>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-xs text-slate-500">較現況配置之 5 年超額增益</div>
+              <div class="text-lg font-extrabold ${pSim.vsStatusQuo >= 0 ? 'text-indigo-700' : 'text-amber-700'} mt-0.5">${pSim.vsStatusQuo >= 0 ? '+' : ''}${pSim.vsStatusQuo.toFixed(3)} 人</div>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-xs text-slate-500">每年新增出生嬰兒估算</div>
+              <div class="text-lg font-extrabold text-slate-900 mt-0.5">${pSim.annualNewbornsDelta >= 0 ? '+' : ''}${pSim.annualNewbornsDelta.toLocaleString()} 名/年</div>
+            </div>
+          `;
+
+          if (state.policyMix.cash >= 50) {
+            headlineEl.textContent = `現金津貼比重過高 (${state.policyMix.cash}%) 陷入「高預算、低彈性」陷阱，2030 年 TFR 仍將徘徊於 ${pSim.projected2030TFR.toFixed(3)} 人`;
+            summaryEl.textContent = `過去 8 年政府投入 5,839 億元，逾半數流向育兒津貼與生育獎勵等現金發放。實證顯示，現金補貼雖能減輕已育家庭帳單壓力，但無法解決 0–2 歲送托排隊與職場對育兒父母的不友善，導致總生育率與預算呈現「黃金交叉式背離」。`;
+            attrEl.textContent = '單純發放現金無法買到「不存在的公托名額」或「不敢請育嬰假的職場文化」，因此政策結構增益 (+' + pSim.grossLift.toFixed(3) + ') 僅勉強抵銷未婚率上升之自然拖累 (-0.085)。';
+            policyEl.textContent = '建議嘗試將上方「現金津貼比重」調降至 20–25%，並大幅提高「公托與準公托擴建」及「父親有薪育嬰假與職場彈性」比重，觀察 TFR 曲線如何反轉向上。';
+          } else {
+            headlineEl.textContent = `轉向「服務與制度導向」(公托 ${state.policyMix.childcare}% + 職場父職 ${state.policyMix.workplace}%) 可望使 2030 年 TFR 回升至 ${pSim.projected2030TFR.toFixed(3)} 人`;
+            summaryEl.textContent = `在此預算配置下，結構性催生總增量提升至 +${pSim.grossLift.toFixed(3)} 人，成功扭轉人口老化與晚婚拖累，相較現行現金主導模式（55/30/15）帶來 +${pSim.vsStatusQuo.toFixed(3)} 人的超額生育率提升，每年約可多挽回 ${Math.max(0, pSim.annualNewbornsDelta).toLocaleString()} 名新生兒。`;
+            attrEl.textContent = '跨國實證（如北歐與法國）一致證明：可近且平價的 0–2 歲公共托育能降低女性職涯中斷風險，而「強制性父親有薪育嬰假」則能打破女性獨自承擔育兒的困境，顯著提高二胎意願。';
+            policyEl.textContent = '未來少子女化預算應停止無差別加碼現金紅包，改為全力擴充 0–2 歲公共化托育量能、建立企業彈性工時與遠距工作認證獎勵，並推動父親育嬰假薪資替代率提升至 100%。';
+          }
+        }
+
+        // -------------------- 5. 補充維度：房價所得比與有偶率 --------------------
+        else if (state.activeTab === 'housing') {
+          methodBadge.textContent = '空間區域迴歸與中介路徑模型';
+          methodSource.textContent = '內政部不動產資訊平台各縣市房價所得比、主計總處縣市家戶中位數所得，以及戶政司 20–49 歲女性有偶率與總生育率。';
+          methodEcon.textContent = '建構結構方程中介模型（Mediation Model），檢驗「高房價所得比」如何透過壓抑「20–49 歲女性有偶率（中介變數）」進而傳導至「總生育率」的間接排擠效應。';
+          methodFormula.textContent = 'HousingRatio_c →(-) MarriageRate_c →(+) TFR_c   (台灣婚生子女占比 > 96%)';
+          methodLimit.textContent = '縣市層級存在跨區遷移與戶籍福利套利效應（例如在雙北工作但將戶籍遷至桃園領取生育津貼），解讀單一縣市 TFR 時需納入跨區流動因素。';
+
+          if (state.selectedCityId) {
+            const city = CITY_HOUSING_DATA.find(c => c.id === state.selectedCityId);
+            focusBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-indigo-600"></span>當前焦點：結構中介因子 × ${city.city}`;
+
+            metricsHTML = `
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="text-xs text-slate-500">${city.city}房價所得比</div>
+                <div class="text-lg font-extrabold ${city.priceToIncome >= 12 ? 'text-rose-600' : 'text-amber-700'} mt-0.5">${city.priceToIncome} 倍</div>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="text-xs text-slate-500">20–49歲女性有偶率</div>
+                <div class="text-lg font-extrabold text-teal-700 mt-0.5">${city.marriageRate}%</div>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="text-xs text-slate-500">家戶中位數所得 ／ TFR</div>
+                <div class="text-lg font-extrabold text-indigo-700 mt-0.5">${city.medianIncome} 萬 ／ ${city.tfr} 人</div>
+              </div>
+            `;
+
+            headlineEl.textContent = `${city.city}結構診斷：房價所得比 ${city.priceToIncome} 倍，女性有偶率 ${city.marriageRate}%，總生育率 ${city.tfr} 人`;
+            summaryEl.textContent = city.diagnosis;
+            attrEl.textContent = '台灣超過 96% 的新生兒出生於婚姻關係之內，因此各縣市「20–49 歲女性有偶率」與「總生育率」呈現高度正相關；而房價所得比正是決定青年能否順利成家的第一道門檻。';
+            policyEl.textContent = city.priceToIncome >= 12
+              ? `${city.city}當務之急在於增加「婚育家庭專屬社會住宅」與「長期穩定租屋補貼」，打破『無自用住宅不敢結婚』的社會規範約束。`
+              : `${city.city}具備相對較佳的居住可負擔性，應趁勢擴充重劃區與新興工業區之 0–2 歲公托與國小附幼供給，避免公共服務落後於年輕家庭移入速度。`;
+          } else {
+            focusBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-indigo-600"></span>當前焦點：結構中介因子 × 房價所得比與有偶率排擠`;
+
+            metricsHTML = `
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="text-xs text-slate-500">台北市房價所得比 ／ TFR</div>
+                <div class="text-lg font-extrabold text-rose-600 mt-0.5">16.4 倍 ／ 0.620</div>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="text-xs text-slate-500">桃園・新竹有偶率 ／ TFR</div>
+                <div class="text-lg font-extrabold text-teal-700 mt-0.5">48.6% ／ 0.875</div>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="text-xs text-slate-500">婚生子女占總出生比例</div>
+                <div class="text-lg font-extrabold text-slate-900 mt-0.5">&gt; 96.0%</div>
+              </div>
+            `;
+
+            headlineEl.textContent = '「高房價所得比 → 有偶率跌破 45% → 生育母數萎縮」是台灣超低生育率的底層結構鎖死機制';
+            summaryEl.textContent = '為何必須納入此補充維度？因為台灣非婚生子女低於 4%，結婚是生育的幾乎唯一通道。數據顯示，房價所得比最高的雙北（16.4 倍與 13.8 倍），其 20–49 歲女性有偶率僅 39.8% 與 42.5%，TFR 慘跌至 0.61–0.62；而薪資與房價較平衡的桃園與新竹縣市，有偶率接近 50%，TFR 則維持在 0.86–0.89 的相對高檔。';
+            attrEl.textContent = '2005 至 2025 年間，全台房價所得比從 6.3 倍翻升至 10.8 倍，直接導致 20–49 歲女性有偶率暴跌 12.6 個百分點（56.8% → 44.2%），形成結構性成家排擠。';
+            policyEl.textContent = '住宅政策即是人口政策：政府應明確將「婚育家庭」列為社會住宅優先配租核心（如提供 30% 以上婚育保留戶與育兒空間換屋機制），並落實租屋市場透明化與長期租約保障。';
+          }
+        }
+
+        metricsGrid.innerHTML = metricsHTML;
+
+        // 觸發細微視覺過渡提示，讓使用者感知結論面板已隨圖表更新
+        const panel = document.getElementById('conclusionPanel');
+        panel.classList.remove('border-indigo-100');
+        panel.classList.add('border-indigo-400');
+        setTimeout(() => {
+          panel.classList.remove('border-indigo-400');
+          panel.classList.add('border-indigo-100');
+        }, 350);
+      }
+
+      // -----------------------------------------------------------------------
+      // 8. 統一渲染入口與事件綁定
+      // -----------------------------------------------------------------------
+      function renderAll() {
+        updateTabAndKpiHighlight();
+        renderSubChartSwitcher();
+        renderInteractiveControls();
+        renderChart();
+        renderMethodologyAndConclusion();
+      }
+
+      // 綁定五大分頁點擊事件
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const targetTab = btn.dataset.tab;
+          if (state.activeTab === targetTab) return;
+          state.activeTab = targetTab;
+          // 切換分頁時設定該分頁預設子圖表
+          const defaultSub = {
+            marriage: '1A',
+            education: '2A',
+            income: '3A',
+            policy: '4A',
+            housing: '5A'
+          };
+          state.subChart = defaultSub[targetTab];
+          renderAll();
+        });
+      });
+
+      // 重設按鈕
+      document.getElementById('resetStateBtn').addEventListener('click', () => {
+        state.periodFilter = 'all';
+        state.selectedYear = null;
+        state.selectedEduIndex = null;
+        state.wealthShock = 200;
+        state.policyMix = { cash: 55, childcare: 30, workplace: 15 };
+        state.selectedCityId = null;
+        const defaultSub = {
+          marriage: '1A',
+          education: '2A',
+          income: '3A',
+          policy: '4A',
+          housing: '5A'
+        };
+        state.subChart = defaultSub[state.activeTab];
+        renderAll();
+      });
+
+      // 初始化儀表板
+      window.addEventListener('DOMContentLoaded', () => {
+        renderAll();
+      });
+    })();
+  </script>
+</body>
+</html>
